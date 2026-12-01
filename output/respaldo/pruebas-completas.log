@@ -1,0 +1,65 @@
+Creating test database for alias 'default'...
+
+Creating test database for alias 'entidad'...
+
+..........................Not Found: /facturas/1/qr.svg
+....Not Found: /facturas/verificar/a7389a96-3f3a-4e5a-baf7-99f1ef837ca8/0000000000000000000000000000000000000000000000000000000000000000/
+Not Found: /facturas/verificar/b58351cd-425f-45ad-ae52-dd98968b9078/35c38734f7a335d415cc6a62bbc1586b1b62af9ee08395718b3a9a92d4336f28/
+Conflict: /facturas/verificar/a7389a96-3f3a-4e5a-baf7-99f1ef837ca8/35c38734f7a335d415cc6a62bbc1586b1b62af9ee08395718b3a9a92d4336f28/
+..................................................Method Not Allowed (GET): /facturas/129/operacion/reanudar/
+Forbidden (CSRF cookie not set.): /acceso/iniciar-sesion/
+Forbidden (CSRF cookie not set.): /facturas/129/operacion/reanudar/
+..........Gateway Timeout: /api/recepciones/
+........................Forbidden (CSRF token missing.): /clientes/1/estado/
+.........Method Not Allowed (GET): /clientes/1/estado/
+Bad Request: /clientes/1/estado/
+Not Found: /clientes/999/estado/
+.Forbidden (CSRF cookie not set.): /clientes/nuevo/
+...............Not Found: /clientes/9999/
+Method Not Allowed (POST): /clientes/1/
+.....Forbidden (CSRF token missing.): /clientes/1/editar/
+....Not Found: /clientes/9999/editar/
+............Forbidden (CSRF token missing.): /facturas/borradores/18012abd-7911-46c7-81b3-5a0f84e33e63/cliente/
+.....Not Found: /facturas/borradores/7f1285c1-f275-4861-89fa-64e0ec14ecee/cliente/
+.......Forbidden (CSRF cookie not set.): /acceso/iniciar-sesion/
+Forbidden (CSRF cookie not set.): /facturas/borradores/f9292a80-a229-4f45-856f-dd02fb1da7f6/datos/
+..Not Found: /facturas/borradores/05c6bccf-bd60-42ac-8b5b-a7fc9564d9b6/datos/
+........Not Found: /facturas/99999/
+..............Forbidden (CSRF token missing.): /facturas/borradores/8e7abc5c-2276-4f29-aadb-d991b1dbb635/items/
+......Conflict: /facturas/borradores/68b1b77a-c2bd-4863-aaf9-9537e4abc8a3/items/
+..Not Found: /facturas/borradores/f7977f09-9f49-4819-a1c2-21ab7fe50311/items/
+Not Found: /facturas/borradores/f7977f09-9f49-4819-a1c2-21ab7fe50311/items/
+Bad Request: /facturas/borradores/f7977f09-9f49-4819-a1c2-21ab7fe50311/items/
+Bad Request: /facturas/borradores/f7977f09-9f49-4819-a1c2-21ab7fe50311/items/
+.Not Found: /facturas/99999/pdf/
+.Not Found: /facturas/99999/pdf/descargar/
+......Not Found: /facturas/borradores/ff541fff-846f-4976-b18f-117f9ae65d44/emitir/
+..........Not Found: /facturas/999999/procesamiento/
+.Method Not Allowed (POST): /facturas/129/procesamiento/
+..Not Found: /facturas/99999/resultado/
+.............Not Found: /facturas/borradores/df9c52ab-ed0f-4fc8-9062-be9e884602e7/revision/
+..Bad Request: /facturas/borradores/34035e5a-9863-4095-b883-9736c9e48141/revision/
+...Forbidden (CSRF token missing.): /facturas/nueva/tipo/
+........Forbidden (CSRF token missing.): /facturas/borradores/cf614543-0f0b-4938-8ffb-35d9edf6d630/totales/
+Bad Request: /facturas/borradores/cf614543-0f0b-4938-8ffb-35d9edf6d630/totales/
+..Conflict: /facturas/borradores/21c67e90-b75a-4498-b6bf-84a931a4f517/totales/
+Conflict: /facturas/borradores/21c67e90-b75a-4498-b6bf-84a931a4f517/totales/
+.Conflict: /facturas/borradores/6c395597-fd73-4b27-b711-95ca63e8a4a0/totales/
+.Not Found: /facturas/borradores/90f8c383-2502-4106-8632-4915c60df171/totales/
+...Conflict: /facturas/borradores/0ef56148-e7e9-49f9-a1a7-3582bd550545/totales/
+..Not Found: /facturas/99999/xml/
+........................C:\Users\yisus\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:612: UserWarning: Overriding setting DATABASES can lead to unexpected behavior.
+  self.setUp()
+............................Forbidden (CSRF cookie not set.): /acceso/iniciar-sesion/
+......
+----------------------------------------------------------------------
+Ran 318 tests in 281.909s
+
+OK
+Destroying test database for alias 'default'...
+
+Destroying test database for alias 'entidad'...
+
+Found 318 test(s).
+System check identified no issues (0 silenced).
+Documentos preparados: 1

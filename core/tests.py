@@ -12,7 +12,7 @@ from .navigation import SCREENS
 class InterfaceStructureTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.user = get_user_model().objects.create_user(username='operador', password='test-access-4921')
+        cls.user = get_user_model().objects.create_user(username='operador', password='test-access-4921', rol='admin')
         cls.draft_id = UUID('38e16ecb-119c-42cc-bccb-18e7f1c2cd48')
 
     def screen_url(self, name):

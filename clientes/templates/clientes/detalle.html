@@ -10,7 +10,7 @@
     <strong>Cliente temporalmente inactivo</strong>
     <p>Este contribuyente está deshabilitado para emitir nuevas facturas. Conserva la trazabilidad histórica de sus e-CF según la normativa fiscal.</p>
   </div>
-  <button class="btn btn-primary" type="submit" form="client-state-form">{% include 'includes/icon.html' with name='reset' %} Reactivar cliente</button>
+  {% if puede_emitir %}<button class="btn btn-primary" type="submit" form="client-state-form">{% include 'includes/icon.html' with name='reset' %} Reactivar cliente</button>{% endif %}
 </div>
 {% endif %}
 <header class="card client-profile">
@@ -24,9 +24,9 @@
     </p>
   </div>
   <div class="page-actions">
-    {% if cliente.activo %}<button class="btn btn-secondary" type="submit" form="client-state-form">{% include 'includes/icon.html' with name='minus-circle' %} Inactivar</button>{% endif %}
-    <a class="btn btn-secondary" href="{% url 'clientes:editar' pk=cliente.id %}">{% include 'includes/icon.html' with name='edit' %} Editar datos</a>
-    {% if cliente.activo %}<a class="btn btn-primary" href="{% url 'comprobantes:nueva' %}?cliente={{ cliente.id }}">{% include 'includes/icon.html' with name='plus' %} Crear factura <span class="btn-badge">e-CF</span></a>{% else %}<button class="btn btn-primary" disabled title="Reactiva al cliente para crear una factura">{% include 'includes/icon.html' with name='plus' %} Crear factura <span class="btn-badge">e-CF</span></button>{% endif %}
+    {% if cliente.activo %}{% if puede_emitir %}<button class="btn btn-secondary" type="submit" form="client-state-form">{% include 'includes/icon.html' with name='minus-circle' %} Inactivar</button>{% endif %}{% endif %}
+    {% if puede_emitir %}<a class="btn btn-secondary" href="{% url 'clientes:editar' pk=cliente.id %}">{% include 'includes/icon.html' with name='edit' %} Editar datos</a>{% endif %}
+    {% if cliente.activo %}{% if puede_emitir %}<a class="btn btn-primary" href="{% url 'comprobantes:nueva' %}?cliente={{ cliente.id }}">{% include 'includes/icon.html' with name='plus' %} Crear factura <span class="btn-badge">e-CF</span></a>{% endif %}{% else %}<button class="btn btn-primary" disabled title="Reactiva al cliente para crear una factura">{% include 'includes/icon.html' with name='plus' %} Crear factura <span class="btn-badge">e-CF</span></button>{% endif %}
   </div>
 </header>
 {% endblock %}
@@ -85,9 +85,9 @@
       <tbody>{% timezone 'America/Santo_Domingo' %}{% for factura in facturas %}<tr><td class="tabular-numbers"><strong>{{ factura.e_ncf }}</strong></td><td><strong>E{{ factura.tipo_ecf }} · {{ factura.tipo_display }}</strong><br><span class="text-muted text-xs">{% if factura.tipo_ecf == '31' %}Uso fiscal / ITBIS adelantable{% else %}Consumidor final registrado{% endif %}</span></td><td><time datetime="{{ factura.fecha_emision|date:'c' }}">{{ factura.fecha_emision|date:'d/m/Y, h:i A' }}</time></td><td class="text-right tabular-numbers">{{ factura.monto_total|moneda_rd }}</td><td><span class="badge {% if factura.estado == 'aprobado' %}badge-success{% else %}badge-danger{% endif %}">{% if factura.estado == 'aprobado' %}✓ Aceptado DGII{% else %}✗ Rechazado DGII{% endif %}</span></td><td class="text-right"><a href="{% url 'comprobantes:detalle' pk=factura.id %}" class="link-with-icon" aria-label="Ver detalle de {{ factura.e_ncf }}">Ver detalle {% include 'includes/icon.html' with name='arrow-right' %}</a></td></tr>{% endfor %}{% endtimezone %}</tbody>
     </table>
   </div>
-  {% else %}<div class="empty-state"><span class="empty-state-icon">{% include 'includes/icon.html' with name='invoices' %}</span><h3>Este cliente todavía no tiene facturas registradas</h3><p class="text-muted">{% if cliente.activo %}Emita el primer Comprobante Fiscal Electrónico (e-CF) para este contribuyente con firma digital XML y cálculo tributario automático.{% else %}Reactiva al cliente para crear su primera factura.{% endif %}</p>{% if cliente.activo %}<a class="btn btn-primary" href="{% url 'comprobantes:nueva' %}?cliente={{ cliente.id }}">{% include 'includes/icon.html' with name='plus' %} Crear primera factura</a>{% endif %}</div>{% endif %}
+  {% else %}<div class="empty-state"><span class="empty-state-icon">{% include 'includes/icon.html' with name='invoices' %}</span><h3>Este cliente todavía no tiene facturas registradas</h3><p class="text-muted">{% if cliente.activo %}Emita el primer Comprobante Fiscal Electrónico (e-CF) para este contribuyente con firma digital XML y cálculo tributario automático.{% else %}Reactiva al cliente para crear su primera factura.{% endif %}</p>{% if cliente.activo %}{% if puede_emitir %}<a class="btn btn-primary" href="{% url 'comprobantes:nueva' %}?cliente={{ cliente.id }}">{% include 'includes/icon.html' with name='plus' %} Crear primera factura</a>{% endif %}{% endif %}</div>{% endif %}
 </section>
-<form id="client-state-form" method="post" action="{% url 'clientes:cambiar_estado' pk=cliente.id %}">{% csrf_token %}<input type="hidden" name="activo" value="{% if cliente.activo %}0{% else %}1{% endif %}"><input type="hidden" name="volver" value="detalle"></form>
+{% if puede_emitir %}<form id="client-state-form" method="post" action="{% url 'clientes:cambiar_estado' pk=cliente.id %}">{% csrf_token %}<input type="hidden" name="activo" value="{% if cliente.activo %}0{% else %}1{% endif %}"><input type="hidden" name="volver" value="detalle"></form>{% endif %}
 <dialog class="dialog client-state-dialog" aria-labelledby="state-title" aria-describedby="state-description">
   <span class="empty-state-icon">{% if cliente.activo %}{% include 'includes/icon.html' with name='alert' %}{% else %}{% include 'includes/icon.html' with name='check-circle' %}{% endif %}</span>
   <h2 id="state-title">¿{% if cliente.activo %}Inactivar{% else %}Reactivar{% endif %} este cliente?</h2>

@@ -1,0 +1,11 @@
+{
+  "ejecutado_utc": "2026-11-16T15:17:05.867461+00:00",
+  "comando": "python manage.py test --noinput --verbosity 1",
+  "pruebas": 331,
+  "segundos": 424.626,
+  "resultado": "OK",
+  "pruebas_especificas_usuarios_configuracion": 19,
+  "escenarios_http": 11,
+  "credenciales_http": "Usuarios SQL y hasher normal de Django en instalación temporal",
+  "restauracion_instalacion_habitual": "comprobacion-instalacion.json"
+}

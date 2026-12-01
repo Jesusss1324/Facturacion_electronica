@@ -1,0 +1,16 @@
+{
+  "resultado": "correcto",
+  "carpeta_prueba": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\instalador-prueba-ipr_gsb_",
+  "datos_prueba": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-90qhffe4",
+  "ejecutable_sha256": "739e8b7685dcc22faaff4c2314c209f2d1246055e8fe9905a622b189156e1b12",
+  "comprobaciones": [
+    "Instalación por usuario y accesos directos de escritorio/Inicio con destino correcto",
+    "Programa instalado: administrador, E31/E32, firma, XML/PDF/QR, reinicio y respaldos",
+    "Impide actualizar mientras el programa está abierto, sin terminar sus servicios",
+    "Actualización conserva las dos bases, usuarios, XML, secuencias y certificados",
+    "La cuenta y la aplicación siguen funcionando después de actualizar",
+    "Desinstalación elimina programa y accesos directos, conservando todos los datos y certificados",
+    "Reinstalación recupera la misma información comercial sin sobrescribirla"
+  ],
+  "aislamiento": "AppId y accesos directos exclusivos de prueba; sin alterar la instalación habitual"
+}

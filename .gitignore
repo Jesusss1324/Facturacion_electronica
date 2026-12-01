@@ -9,3 +9,7 @@ staticfiles/
 
 entidad.sqlite3*
 .local/
+
+# Artefactos regenerables del ejecutable Windows.
+build/
+dist/

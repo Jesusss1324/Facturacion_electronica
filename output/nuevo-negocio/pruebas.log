@@ -1,0 +1,17 @@
+Creating test database for alias 'default'...
+
+Creating test database for alias 'entidad'...
+
+........................C:\Users\yisus\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:612: UserWarning: Overriding setting DATABASES can lead to unexpected behavior.
+  self.setUp()
+...
+----------------------------------------------------------------------
+Ran 27 tests in 24.261s
+
+OK
+Destroying test database for alias 'default'...
+
+Destroying test database for alias 'entidad'...
+
+Found 27 test(s).
+System check identified no issues (0 silenced).

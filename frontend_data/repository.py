@@ -145,7 +145,7 @@ class FrontendRepository:
             return self.update_borrador(borrador_id, totales_guardados=tuple(resumen.items()),
                                        huella_totales=huella, fecha_guardado=datetime.now(tz=ZoneInfo('America/Santo_Domingo')))
 
-    def emitir_factura(self, borrador_id, huella=None):
+    def emitir_factura(self, borrador_id, huella=None, usuario=None):
         from .entities import Factura
         from comprobantes.totales import huella_borrador, revisar_borrador
         with self._write_lock:
@@ -178,7 +178,7 @@ class FrontendRepository:
                 fecha_emision=datetime.now(tz=ZoneInfo('America/Santo_Domingo')),
                 monto_total=resumen['total'],
                 estado='aprobado',
-                track_id=f'DGII-REC-{89240000 + nuevo_id}',
+                track_id='',
                 total_conceptos=max(1, len(borrador.lineas)),
                 huella_seguridad=borrador.huella_totales or 'sec-sha256-verified',
                 lineas=borrador.lineas,
@@ -194,6 +194,9 @@ class FrontendRepository:
 
     def get_operacion_factura(self, factura_id):
         return None
+
+    def get_operaciones_facturas(self, factura_ids):
+        return {}
 
     def list_facturas(self):
         return tuple(sorted(self._facturas.values(), key=lambda item: (item.fecha_emision, item.id), reverse=True))

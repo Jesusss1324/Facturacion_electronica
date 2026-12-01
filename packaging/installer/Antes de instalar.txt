@@ -1,0 +1,19 @@
+FACTURACIÓN ELECTRÓNICA
+
+El instalador incluye el programa completo: clientes, borradores, comprobantes E31/E32,
+usuarios y permisos, configuración de empresa y secuencias, bitácora, entidad local,
+firma de desarrollo, XML, PDF, QR y herramientas de respaldo.
+
+Se crearán accesos directos en el escritorio y en el menú Inicio del usuario actual.
+No se requiere instalar Python ni usar una terminal para iniciar el programa.
+
+Los archivos del programa se instalan en una carpeta independiente de tus datos.
+La información se guarda en:
+  %LOCALAPPDATA%\FacturacionElectronica
+
+Una instalación nueva inicia sin cuentas ni información comercial de demostración.
+Actualizar o desinstalar el programa no borra las bases, certificados ni respaldos.
+Para actualizar, cierra primero la ventana del programa mediante «Cerrar todo».
+
+El sistema conserva su alcance actual: facturación y validación en entorno local de
+pruebas. No incluye conexión ni aprobación oficial de DGII.

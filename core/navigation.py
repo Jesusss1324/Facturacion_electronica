@@ -17,6 +17,8 @@ NAVIGATION = (
     NavigationItem('Historial', 'comprobantes:historial', 'historial', 'invoices'),
     NavigationItem('Logs', 'bitacora:listado', 'bitacora', 'activity'),
     NavigationItem('Marco Legal', 'core:marco_legal', 'legal', 'shield'),
+    NavigationItem('Usuarios', 'usuarios:listado', 'usuarios', 'users'),
+    NavigationItem('Configuración', 'core:configuracion', 'configuracion', 'settings'),
 )
 
 

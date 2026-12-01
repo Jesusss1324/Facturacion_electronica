@@ -1,0 +1,30 @@
+FACTURACIÓN ELECTRÓNICA — INICIO
+
+1. Abre «Facturación Electrónica» desde el escritorio o el menú Inicio.
+2. Espera a que la ventana indique que facturación y entidad local están disponibles.
+   El navegador se abrirá automáticamente.
+3. En una instalación nueva, crea el primer administrador y configura la empresa.
+4. Usa «Crear certificado local» en la ventana del programa para generar la firma
+   de desarrollo y registrar la confianza pública en la entidad local.
+5. Abre la entidad local y configura su administrador, padrón y rangos. Configura
+   también las secuencias E31/E32 en facturación antes de emitir.
+6. Pulsa «Cerrar todo» para detener ambos servicios. Cerrar solamente el navegador
+   mantiene el programa funcionando.
+
+DATOS Y ACTUALIZACIONES
+
+La carpeta de datos es %LOCALAPPDATA%\FacturacionElectronica. Puedes abrirla con
+«Abrir carpeta de datos». Conserva las dos bases, usuarios, certificados y registros.
+No la borres al actualizar el programa. Desinstalar elimina los archivos del programa
+y los accesos directos, conservando la carpeta de datos.
+
+Para actualizar: cierra el programa y ejecuta la versión nueva del instalador.
+Para desinstalar: usa Configuración de Windows > Aplicaciones > Facturación Electrónica.
+
+Mantén respaldos cifrados en otro medio y guarda la clave por separado. La instalación
+no importa automáticamente las bases de una carpeta de desarrollo o de otro equipo.
+
+Si no inicia, cierra cualquier servidor de desarrollo que ocupe los puertos 8000/8001
+y revisa logs/lanzador.log, logs/facturacion.log y logs/entidad.log en la carpeta de datos.
+
+La firma, los rangos y la entidad son locales de desarrollo, sin conexión oficial DGII.

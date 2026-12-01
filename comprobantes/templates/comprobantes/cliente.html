@@ -32,9 +32,9 @@
         </p>
       </div>
     </div>
-    <a class="btn btn-secondary btn-sm" href="{% url 'comprobantes:tipo' %}?tipo={{ borrador.tipo_ecf }}">
+    {% if puede_emitir %}<a class="btn btn-secondary btn-sm" href="{% url 'comprobantes:tipo' %}?tipo={{ borrador.tipo_ecf }}">
       {% include 'includes/icon.html' with name='reset' %} Cambiar tipo de e-CF
-    </a>
+    </a>{% endif %}
   </div>
 
   <header class="client-selection-header">
@@ -183,9 +183,9 @@
         {% endif %}
 
         <div class="directory-footer-back">
-          <a class="back-link text-xs" href="{% url 'comprobantes:tipo' %}?tipo={{ borrador.tipo_ecf }}">
+          {% if puede_emitir %}<a class="back-link text-xs" href="{% url 'comprobantes:tipo' %}?tipo={{ borrador.tipo_ecf }}">
             ← Volver al Paso 1 (Tipo e-CF)
-          </a>
+          </a>{% endif %}
         </div>
       </footer>
       {% else %}

@@ -363,10 +363,10 @@
 
   <div class="modal-footer">
     <button type="button" class="btn btn-secondary" data-close-type-modal>Cancelar</button>
-    <a class="btn btn-primary" href="{% url 'comprobantes:tipo' %}?cliente={{ cliente.id }}&tipo={{ borrador.tipo_ecf }}">
+    {% if puede_emitir %}<a class="btn btn-primary" href="{% url 'comprobantes:tipo' %}?cliente={{ cliente.id }}&tipo={{ borrador.tipo_ecf }}">
       <span>Confirmar y volver</span>
       {% include 'includes/icon.html' with name='arrow-right' %}
-    </a>
+    </a>{% endif %}
   </div>
 </dialog>
 {% endblock %}

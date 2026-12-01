@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ECF><Encabezado><Version>1.0</Version><IdDoc><TipoeCF>32</TipoeCF><eNCF>E320000000130</eNCF><IndicadorMontoGravado>0</IndicadorMontoGravado><TipoIngresos>01</TipoIngresos><TipoPago>1</TipoPago><TablaFormasPago><FormaDePago><FormaPago>02</FormaPago><MontoPago>362.99</MontoPago></FormaDePago></TablaFormasPago></IdDoc><Emisor><RNCEmisor>130987653</RNCEmisor><RazonSocialEmisor>SOLUCIONES TECNOLÓGICAS DEL CARIBE, SRL</RazonSocialEmisor><NombreComercial>Soluciones Tecnológicas del Caribe</NombreComercial><DireccionEmisor>Av. Winston Churchill #1099, Torre Empresarial Piantini, Piso 14</DireccionEmisor><FechaEmision>17-11-2026</FechaEmision></Emisor><Comprador><RNCComprador>00123450025</RNCComprador><RazonSocialComprador>Juan Carlos Pérez Rodríguez</RazonSocialComprador><ContactoComprador>809-555-1002</ContactoComprador><CorreoComprador>contacto02@empresa.example</CorreoComprador><DireccionComprador>Calle Las Palmas 2, Santo Domingo</DireccionComprador></Comprador><Totales><MontoGravadoTotal>307.62</MontoGravadoTotal><MontoGravadoI1>307.62</MontoGravadoI1><ITBIS1>18</ITBIS1><TotalITBIS>55.37</TotalITBIS><TotalITBIS1>55.37</TotalITBIS1><MontoTotal>362.99</MontoTotal></Totales></Encabezado><DetallesItems><Item><NumeroLinea>1</NumeroLinea><IndicadorFacturacion>1</IndicadorFacturacion><NombreItem>Prueba E2E 01 &amp; &lt;integración&gt;</NombreItem><IndicadorBienoServicio>2</IndicadorBienoServicio><DescripcionItem>HTTP real</DescripcionItem><CantidadItem>2.50</CantidadItem><PrecioUnitarioItem>123.45</PrecioUnitarioItem><DescuentoMonto>1.01</DescuentoMonto><MontoItem>307.62</MontoItem></Item></DetallesItems><FechaHoraFirma>17-11-2026 13:37:14</FechaHoraFirma><ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:SignedInfo><ds:CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/><ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/><ds:Reference URI=""><ds:Transforms><ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/><ds:Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/></ds:Transforms><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><ds:DigestValue>RRYJzi2aW0a5Kp1JnXwX0yGX1Dy69wnh95u94LpYQaI=</ds:DigestValue></ds:Reference></ds:SignedInfo><ds:SignatureValue>I5m1A8SR/lMtEQiyGSmJiFuylatlYD2iUvnJanmkUZYfpkoouIE7+VouEvbFPMtqytR157Lu0GqJo82bLaAf+//H1IsPnvBpZyVSLRYf/x679iCBA8MwsjM8meQpH3PRbC9dnoFf6OylYCGitw0ZyXbGGorlsX2VQCNBgLe7RuwTESWtCNEMsmw7j1ev6Lmwa7xHc+7yl55oAJR6zMhOBfmbu0XiGPeM4CqBR6AGB98hCQqnOavmIjeiDMKKIN5c+sr+M/jbS4eW5Ki+LbQoa5+w3aZ3HbbEbHLQdtZrVBTnHjdor6mvm+zxA6hUoLQdtRFOacO03B668LMi3Jl0aQ==</ds:SignatureValue><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIDFjCCAf6gAwIBAgIUML16cVH8NxI/hl2q55B6JyBb7QkwDQYJKoZIhvcNAQEL
+BQAwNDEeMBwGA1UEAwwVZS1DRiBEZXNhcnJvbGxvIGxvY2FsMRIwEAYDVQQFEwkx
+MzA5ODc2NTMwHhcNMjYxMTE3MTczMDMyWhcNMjcxMTE3MTczNTMyWjA0MR4wHAYD
+VQQDDBVlLUNGIERlc2Fycm9sbG8gbG9jYWwxEjAQBgNVBAUTCTEzMDk4NzY1MzCC
+ASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAMT38cgAfFzLnHCQhy2ZwlWm
+0ofV377OQP7ryv1mtzHieFnoJrHS/EH8K6t0hTcbWbKyuCLJI76WC3l4HJCX2amu
+2O1hESxXYxEQGDKagi6OmVP1cax2c3RmRceqincjf0YiJ8owQAQp7OE2iytFuiM9
+nIj5NGRAvlq8FxcRZhADhA43Q62mPYOoXL9404Nk9cQUQPENDNx5jKq96tzLH1tH
+ZyfSeBFpVecIw+5BAPxkgVDx+U76IJje9tySRW1BtS7LCJENj4fxrHGAsdsBrGSW
+eKjwCq/xBZYaTUDohDrxU+5tldIXrCZaFzRvaz2luKdaQHoyxJtz9Xvr6ItolXcC
+AwEAAaMgMB4wDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCBsAwDQYJKoZIhvcN
+AQELBQADggEBABm2lRDKjCy+WW1zc2e2sYPuFPpoCh07FP4LTCRgyUzznQtPxwWM
+GdfVLOQYvD34tRf+4CJ7VVlQQl7UmA6jTDGDiuJvgvynmPJ0SIZMLbD/xjvR71Yt
+U+HE2snbzbpJ4LrJWovD7e/PRQi3n2oUE1ZIhQ19XvRVBdpvmBOH4FaMn8uMA50p
+xQIm2IKz8CttSGqPwPewul39B80E/RuZlccVLcwHU+mN3+eeSt+zoXDeSkggZDOY
+h4WjIg98HUeBdocivu2ONlXSQXTFaPw2RbkbcwkLPy/zZLEadEs39E3EKetSBtkd
+vGlyLPnC6jRubBcP4+CTxE/kNwzkT5Zggp0=
+</ds:X509Certificate></ds:X509Data></ds:KeyInfo></ds:Signature></ECF>

@@ -46,48 +46,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Copiar Nodo XML Fiscal al portapapeles
-  const btnCopiarXml = document.getElementById('btn-copiar-xml-nodo');
-  const xmlCodeBox = document.getElementById('xml-dictamen-code');
-
-  if (btnCopiarXml && xmlCodeBox) {
-    btnCopiarXml.addEventListener('click', async () => {
-      const contenidoXml = xmlCodeBox.textContent || '';
-      if (!contenidoXml) return;
-
-      let copiado = false;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(contenidoXml);
-          copiado = true;
-        } catch {
-          copiado = false;
-        }
-      }
-
-      if (!copiado) {
-        try {
-          const textarea = document.createElement('textarea');
-          textarea.value = contenidoXml;
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          document.body.appendChild(textarea);
-          textarea.focus();
-          textarea.select();
-          copiado = document.execCommand('copy');
-          document.body.removeChild(textarea);
-        } catch {
-          copiado = false;
-        }
-      }
-
-      if (copiado) {
-        const textoOriginal = btnCopiarXml.textContent;
-        btnCopiarXml.textContent = '¡XML Copiado!';
-        setTimeout(() => {
-          btnCopiarXml.textContent = textoOriginal;
-        }, 2000);
-      }
-    });
-  }
 });

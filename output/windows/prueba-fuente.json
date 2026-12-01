@@ -1,0 +1,19 @@
+{
+  "resultado": "correcto",
+  "comando": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\.venv\\Scripts\\python.exe",
+  "instalacion_temporal": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-zjfk452m",
+  "comprobaciones": [
+    "Instalación nueva sin clientes, facturas, cuentas ni padrón de demostración",
+    "Plantillas, CSS del sistema y Django admin, y protección del cierre",
+    "Primer administrador y autenticación HTTP con CSRF real",
+    "Creación de certificado y confianza desde el propio ejecutable",
+    "E31: emisión HTTP, firma/XSD, validación local, descarga XML/PDF y consulta QR",
+    "E32: emisión HTTP, firma/XSD, validación local, descarga XML/PDF y consulta QR",
+    "Segunda apertura reutiliza la instalación sin crear servicios duplicados",
+    "Puerto ocupado: rechaza otra instalación y conserva el servicio existente",
+    "Cierre coordinado sin dejar puertos abiertos",
+    "Reinicio conserva cuentas, sesión, facturas, XML firmado y secuencias",
+    "Cierre inesperado del supervisor también detiene ambos servicios",
+    "Respaldo cifrado y verificación desde el ejecutable"
+  ]
+}

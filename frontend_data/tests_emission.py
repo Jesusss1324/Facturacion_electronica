@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from datetime import timedelta
 from hashlib import sha256
 from unittest.mock import patch
@@ -12,11 +13,11 @@ from .emission import (procesar_pendientes, reclamar, recuperar_interrumpidas,
                        terminar_preparacion, xml_operacion)
 from .models import ConfiguracionEmisor, FacturaRegistro, OperacionEmision, SecuenciaLocal
 from .sqlite_repository import SQLiteRepository
+from comprobantes.signature_testing import CertificadosPruebaMixin
 
 
-@override_settings(LOCAL_ENTITY_ENABLED=False, FRONTEND_DATA_BACKEND='sqlite', DEBUG=True, FRONTEND_AUTH_ENABLED=True,
-                   SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies')
-class OperacionesTests(TestCase):
+@override_settings(LOCAL_ENTITY_ENABLED=False, FRONTEND_DATA_BACKEND='sqlite', DEBUG=True, SESSION_ENGINE='django.contrib.sessions.backends.db')
+class OperacionesTests(CertificadosPruebaMixin, AuthenticatedTestCase):
     @override_settings(LOCAL_ENTITY_ENABLED=False)
     def test_server_startup_uses_recovery_command_and_starts_worker(self):
         from django.core.management import get_commands
@@ -31,6 +32,7 @@ class OperacionesTests(TestCase):
         thread.return_value.start.assert_called_once()
 
     def setUp(self):
+        super().setUp()
         self.repo = SQLiteRepository()
 
     def draft(self, tipo='31'):
@@ -107,12 +109,16 @@ class OperacionesTests(TestCase):
         config.save()
         self.assertEqual(procesar_pendientes(), 1)
         op.refresh_from_db()
-        self.assertEqual(op.xml, original)
-        self.assertEqual(op.xml_sha256, sha256(original.encode()).hexdigest())
+        self.assertNotEqual(op.xml, original)
+        self.assertNotIn('Nombre nuevo', op.xml)
+        self.assertNotIn('Otra razón social', op.xml)
+        self.assertTrue(op.firma)
+        firmado = op.xml
+        self.assertEqual(op.xml_sha256, sha256(firmado.encode()).hexdigest())
         self.assertEqual(op.estado, 'preparada')
         self.assertEqual(procesar_pendientes(), 0)
         from comprobantes.views_xml import construir_xml_factura
-        self.assertEqual(construir_xml_factura(f, self.repo.get_cliente(1)), original)
+        self.assertEqual(construir_xml_factura(f, self.repo.get_cliente(1)), firmado)
 
     def test_expired_worker_is_recovered_and_old_token_cannot_overwrite(self):
         _, _, _, op = self.reserve()
@@ -152,6 +158,25 @@ class OperacionesTests(TestCase):
         op.refresh_from_db()
         self.assertEqual(op.estado, 'preparada')
         self.assertEqual(op.intentos, 2)
+
+    def test_missing_signing_key_keeps_reservation_pending_without_unsigned_xml(self):
+        _, _, factura, op = self.reserve()
+        path = self.material_prueba / 'firma' / 'clave.pem'
+        key = path.read_bytes()
+        path.unlink()
+        self.assertEqual(procesar_pendientes(), 0)
+        op.refresh_from_db()
+        self.assertEqual(op.estado, 'pendiente')
+        self.assertEqual(op.xml, '')
+        self.assertEqual(op.firma, {})
+        self.assertIn('Material de firma no disponible', op.ultimo_error)
+        self.assertEqual(SecuenciaLocal.objects.get(pk='31').siguiente, op.numero + 1)
+        path.write_bytes(key)
+        OperacionEmision.objects.filter(pk=op.id).update(proximo_intento=timezone.now())
+        self.assertEqual(procesar_pendientes(), 1)
+        op.refresh_from_db()
+        self.assertTrue(op.firma)
+        self.assertEqual(op.e_ncf, factura.e_ncf)
 
     def test_processing_and_result_use_persisted_state_and_retry_requires_post_and_csrf(self):
         _, _, f, op = self.reserve()

@@ -21,7 +21,7 @@
         </svg>
         <span>Volver al historial</span>
       </a>
-      <span class="badge-facsimil">FACSIMIL TRIBUTARIO DIGITAL · LEY 32-23</span>
+      <span class="badge-facsimil">DEMOSTRACIÓN LOCAL · SIN VALIDEZ FISCAL</span>
     </div>
 
     <div class="topbar-right">
@@ -36,16 +36,17 @@
         <span>&lt;&gt; {% if es_rechazado %}Ver XML Rechazado{% else %}Ver XML{% endif %}</span>
       </a>
 
-      <a href="{% url 'comprobantes:descargar_pdf' pk=factura.id %}" class="btn btn-primary btn-sm btn-download-pdf" title="Descargar archivo PDF oficial">
+      <a href="{% url 'comprobantes:descargar_pdf' pk=factura.id %}" class="btn btn-primary btn-sm btn-download-pdf" title="Descargar PDF de demostración">
         <svg class="icon icon-xs" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
         </svg>
-        <span>Descargar PDF Oficial</span>
+        <span>Descargar PDF</span>
       </a>
     </div>
   </div>
 
   {# PLIEGO / DOCUMENTO OFICIAL DE FACTURA ELECTRÓNICA #}
+  {% if not operacion %}<p class="alert">Historial de demostración sin operación. Emisor y receptor actuales, sin instantánea histórica. Si no hay conceptos originales, el desglose es ilustrativo; no acredita una emisión fiscal.</p>{% endif %}
   <article class="invoice-sheet card" id="pliego-factura">
     
     {# Franja superior tricolor o acento fiscal #}
@@ -60,7 +61,7 @@
           <svg class="icon icon-xs" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
           </svg>
-          <span>EMISOR AUTORIZADO E-CF</span>
+          <span>EMISOR DE DEMOSTRACIÓN</span>
         </div>
 
         <h1 class="emisor-name">{{ emisor.razon_social }}</h1>
@@ -84,16 +85,16 @@
             <svg class="icon icon-xs text-primary" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
-            <strong>DGII · FACTURA ELECTRÓNICA</strong>
+            <strong>FACTURA ELECTRÓNICA · ENTORNO LOCAL</strong>
           </div>
           {% if es_aprobado %}
-            <span class="badge-status badge-status-aprobado">● APROBADO DGII</span>
+            <span class="badge-status badge-status-aprobado">● APROBADO (DEMOSTRACIÓN)</span>
           {% elif es_rechazado %}
-            <span class="badge-status badge-status-rechazado">● RECHAZADO DGII</span>
+            <span class="badge-status badge-status-rechazado">● {{ estado_display|upper }}</span>
           {% elif es_anulado %}
             <span class="badge-status badge-status-anulado">● ANULADO</span>
           {% else %}
-            <span class="badge-status badge-status-aprobado">● {{ factura.estado_display|upper }}</span>
+            <span class="badge-status">● {{ estado_display|upper }}</span>
           {% endif %}
         </div>
 
@@ -122,8 +123,8 @@
             <span class="meta-val">{{ vencimiento_secuencia }}</span>
           </div>
           <div class="meta-item full-width">
-            <span class="meta-lbl">TrackId DGII:</span>
-            <strong class="meta-val code-font">{{ factura.track_id_display }}</strong>
+            <span class="meta-lbl">Seguimiento de recepción:</span>
+            <strong class="meta-val code-font">{{ track_id }}</strong>
           </div>
         </div>
       </div>
@@ -136,8 +137,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
         <div class="alert-content">
-          <strong class="alert-title">RECHAZO FISCAL DGII — Regla {{ regla_error }}</strong>
-          <p class="alert-desc">{{ motivo_error }}</p>
+          <strong class="alert-title">{% if operacion %}RECHAZO DE LA ENTIDAD LOCAL{% else %}RECHAZO DE DEMOSTRACIÓN{% endif %}</strong>
+          {% for error in errores_entidad %}
+            <p class="alert-desc"><strong>{{ error.codigo }}</strong>: {{ error.detalle }}</p>
+          {% empty %}
+            <p class="alert-desc">No hay causas de rechazo registradas para este comprobante.</p>
+          {% endfor %}
+          {% if ultimo_error %}<p class="alert-desc">{{ ultimo_error }}</p>{% endif %}
         </div>
       </div>
     {% elif es_anulado %}
@@ -147,10 +153,23 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l4-4m0 4l-4-4" />
         </svg>
         <div class="alert-content">
-          <strong class="alert-title">COMPROBANTE FISCAL ANULADO (SIN EFECTO TRIBUTARIO)</strong>
-          <p class="alert-desc">Acta de Anulación #{{ acta_anulacion }} registrada el {{ fecha_anulacion }}. Causal: {{ causal_anulacion }}</p>
+          <strong class="alert-title">COMPROBANTE ANULADO (DEMOSTRACIÓN)</strong>
+          {% if acta_anulacion %}<p class="alert-desc">Acta de Anulación #{{ acta_anulacion }}</p>{% endif %}
+          {% if fecha_anulacion %}<p class="alert-desc">Fecha: {{ fecha_anulacion }}</p>{% endif %}
+          {% if causal_anulacion %}<p class="alert-desc">Causal: {{ causal_anulacion }}</p>{% endif %}
+          {% if not acta_anulacion and not fecha_anulacion and not causal_anulacion %}<p class="alert-desc">No hay datos de anulación registrados.</p>{% endif %}
         </div>
       </div>
+    {% endif %}
+
+    {% if operacion %}
+      <section class="sheet-alert" aria-label="Estado de la operación local">
+        <div class="alert-content">
+          <strong>{{ operacion.get_estado_display }}</strong>
+          <p>{% if operacion.firma %}Firmado con certificado de desarrollo.{% else %}Sin firma digital.{% endif %} Sin aceptación fiscal. <a href="{% url 'comprobantes:procesamiento' factura.id %}">Consultar seguimiento y comprobaciones</a></p>
+          {% if ultimo_error and not es_rechazado %}<p role="alert">{{ ultimo_error }}</p>{% endif %}
+        </div>
+      </section>
     {% endif %}
 
     {# SECCIÓN RECEPTOR #}
@@ -164,7 +183,7 @@
         <div class="receptor-col-left">
           <span class="field-label">RAZÓN SOCIAL:</span>
           <strong class="receptor-name">{{ cliente.nombre }}</strong>
-          <p class="receptor-address">{{ cliente.direccion }}, Santo Domingo, D.N.</p>
+          <p class="receptor-address">{{ cliente.direccion }}</p>
         </div>
 
         <div class="receptor-col-right">
@@ -174,7 +193,7 @@
           </div>
           <div class="receptor-detail-line">
             <span class="detail-label">CLASIFICACIÓN:</span>
-            <span class="detail-value">{{ cliente.categoria_display }}</span>
+            <span class="detail-value">{{ cliente.tipo_identificacion }}</span>
           </div>
           <div class="receptor-detail-line">
             <span class="detail-label">CONDICIÓN DE PAGO:</span>
@@ -247,61 +266,7 @@
         </div>
 
         {# Verificación Fiscal Inmediata con QR #}
-        <div class="qr-verification-card">
-          <div class="qr-code-graphic" aria-label="Código QR fiscal DGII">
-            <svg width="84" height="84" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect width="84" height="84" fill="#ffffff" />
-              <!-- Top Left Finder Square -->
-              <rect x="4" y="4" width="24" height="24" fill="#0f172a" />
-              <rect x="7" y="7" width="18" height="18" fill="#ffffff" />
-              <rect x="10" y="10" width="12" height="12" fill="#0f172a" />
-
-              <!-- Top Right Finder Square -->
-              <rect x="56" y="4" width="24" height="24" fill="#0f172a" />
-              <rect x="59" y="7" width="18" height="18" fill="#ffffff" />
-              <rect x="62" y="10" width="12" height="12" fill="#0f172a" />
-
-              <!-- Bottom Left Finder Square -->
-              <rect x="4" y="56" width="24" height="24" fill="#0f172a" />
-              <rect x="7" y="59" width="18" height="18" fill="#ffffff" />
-              <rect x="10" y="62" width="12" height="12" fill="#0f172a" />
-
-              <!-- Data Pixels Mock Representation -->
-              <rect x="32" y="6" width="6" height="6" fill="#0f172a" />
-              <rect x="44" y="6" width="6" height="6" fill="#0f172a" />
-              <rect x="36" y="16" width="6" height="6" fill="#0f172a" />
-              <rect x="6" y="34" width="6" height="6" fill="#0f172a" />
-              <rect x="16" y="34" width="6" height="6" fill="#0f172a" />
-              <rect x="24" y="40" width="6" height="6" fill="#0f172a" />
-              <rect x="34" y="30" width="8" height="8" fill="#0f172a" />
-              <rect x="46" y="24" width="6" height="6" fill="#0f172a" />
-              <rect x="44" y="36" width="8" height="8" fill="#0f172a" />
-              <rect x="34" y="46" width="6" height="6" fill="#0f172a" />
-              <rect x="58" y="34" width="6" height="6" fill="#0f172a" />
-              <rect x="68" y="34" width="6" height="6" fill="#0f172a" />
-              <rect x="64" y="44" width="6" height="6" fill="#0f172a" />
-              <rect x="34" y="60" width="6" height="6" fill="#0f172a" />
-              <rect x="44" y="66" width="6" height="6" fill="#0f172a" />
-              <rect x="58" y="60" width="8" height="8" fill="#0f172a" />
-              <rect x="70" y="68" width="6" height="6" fill="#0f172a" />
-            </svg>
-          </div>
-
-          <div class="qr-text-block">
-            <div class="qr-heading">
-              <svg class="icon icon-xs text-primary" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-              </svg>
-              <span>VERIFICACIÓN FISCAL INMEDIATA</span>
-            </div>
-            <p class="qr-desc">
-              Escanee con la App DGII Móvil o consulte con el RNC emisor y e-NCF para validar la autenticidad en el registro oficial de la Dirección General de Impuestos Internos.
-            </p>
-            <p class="qr-crypto-cert code-font">
-              Firma Digital: XML-DSig RSA-SHA256 (Certificado X.509 Autorizado DGII)
-            </p>
-          </div>
-        </div>
+        <div class="qr-verification-card">{% include "comprobantes/includes/qr_content.html" %}</div>
       </div>
 
       {# Columna Derecha: Liquidación Tributaria #}
@@ -350,7 +315,7 @@
         </div>
 
         <p class="legal-footnote text-muted">
-          Documento emitido conforme a la Ley No. 32-23 de Facturación Electrónica de la República Dominicana.
+          Representación de demostración local, sin validez fiscal.
         </p>
       </div>
 

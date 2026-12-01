@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -10,11 +11,10 @@ from frontend_data.repository import FrontendRepository
 
 @override_settings(
     DEBUG=True,
-    FRONTEND_AUTH_ENABLED=True,
-    SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies',
+    SESSION_ENGINE='django.contrib.sessions.backends.db',
 )
 @override_settings(FRONTEND_DATA_BACKEND="memory")
-class HistorialFacturasTests(SimpleTestCase):
+class HistorialFacturasTests(AuthenticatedTestCase):
     def setUp(self):
         source = get_repository()
         self.repo = FrontendRepository(source.list_clientes(), source.list_facturas())
@@ -51,7 +51,7 @@ class HistorialFacturasTests(SimpleTestCase):
 
         # Vista dividida activa
         self.assertContains(response, 'split-layout')
-        self.assertContains(response, 'EXPEDIENTE FISCAL ACTIVO')
+        self.assertContains(response, 'EXPEDIENTE ACTIVO')
         self.assertContains(response, 'Abrir expediente completo')
 
         # Paginación presente
@@ -105,7 +105,7 @@ class HistorialFacturasTests(SimpleTestCase):
 
         content = response.content.decode('utf-8-sig')
         self.assertTrue(content.startswith('e-NCF,Tipo e-CF'))
-        self.assertIn('TrackId DGII', content)
+        self.assertIn('TrackId almacenado', content)
 
     def test_empty_database_state(self):
         # Repositorio sin facturas

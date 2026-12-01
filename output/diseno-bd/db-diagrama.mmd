@@ -1,0 +1,267 @@
+erDiagram
+    auth_group {
+        INTEGER id PK
+        varchar name UK
+    }
+    auth_group_permissions {
+        INTEGER id PK
+        INTEGER group_id FK
+        INTEGER permission_id FK
+    }
+    auth_permission ||--o{ auth_group_permissions : permission_id
+    auth_group ||--o{ auth_group_permissions : group_id
+    auth_permission {
+        INTEGER id PK
+        INTEGER content_type_id FK
+        varchar codename
+        varchar name
+    }
+    django_content_type ||--o{ auth_permission : content_type_id
+    comprobantes_comprobante {
+        INTEGER id PK
+        varchar tipo_ecf
+        varchar e_ncf UK
+        varchar estado
+        datetime fecha_emision
+        decimal monto_gravado
+        decimal monto_exento
+        decimal itbis
+        decimal monto_total
+        TEXT xml_content
+        varchar pdf_path
+        varchar motivo_rechazo
+        bigint emisor_id FK
+        bigint receptor_id FK
+    }
+    comprobantes_receptor ||--o{ comprobantes_comprobante : receptor_id
+    emisores_emisor ||--o{ comprobantes_comprobante : emisor_id
+    comprobantes_itemcomprobante {
+        INTEGER id PK
+        integer_unsigned numero_linea
+        varchar nombre_item
+        decimal cantidad
+        decimal precio_unitario
+        decimal monto_item
+        bigint comprobante_id FK
+    }
+    comprobantes_comprobante ||--o{ comprobantes_itemcomprobante : comprobante_id
+    comprobantes_receptor {
+        INTEGER id PK
+        varchar rnc_cedula
+        varchar nombre
+        varchar email
+    }
+    dgii_mock_colacontingencia {
+        INTEGER id PK
+        integer_unsigned intentos
+        datetime proximo_intento
+        bigint comprobante_id FK,UK
+    }
+    comprobantes_comprobante ||--o| dgii_mock_colacontingencia : comprobante_id
+    dgii_mock_logtransaccion {
+        INTEGER id PK
+        varchar evento
+        TEXT detalle
+        datetime timestamp
+        bigint comprobante_id FK
+    }
+    comprobantes_comprobante ||--o{ dgii_mock_logtransaccion : comprobante_id
+    django_admin_log {
+        INTEGER id PK
+        TEXT object_id
+        varchar object_repr
+        smallint_unsigned action_flag
+        TEXT change_message
+        INTEGER content_type_id FK
+        bigint user_id FK
+        datetime action_time
+    }
+    usuarios_usuario ||--o{ django_admin_log : user_id
+    django_content_type |o--o{ django_admin_log : content_type_id
+    django_content_type {
+        INTEGER id PK
+        varchar app_label
+        varchar model
+    }
+    django_migrations {
+        INTEGER id PK
+        varchar app
+        varchar name
+        datetime applied
+    }
+    django_session {
+        varchar session_key PK
+        TEXT session_data
+        datetime expire_date
+    }
+    emisores_certificado {
+        INTEGER id PK
+        varchar ruta_archivo
+        date fecha_expiracion
+        bool activo
+        bigint emisor_id FK
+    }
+    emisores_emisor ||--o{ emisores_certificado : emisor_id
+    emisores_emisor {
+        INTEGER id PK
+        varchar rnc UK
+        varchar razon_social
+        varchar direccion
+        bigint usuario_id FK,UK
+    }
+    usuarios_usuario ||--o| emisores_emisor : usuario_id
+    frontend_data_borradorregistro {
+        char id PK
+        varchar tipo_ecf
+        datetime fecha_creacion
+        date fecha_emision
+        varchar tipo_ingreso
+        varchar tipo_pago
+        varchar termino_pago
+        date fecha_vencimiento
+        varchar forma_pago
+        TEXT lineas
+        integer_unsigned revision_lineas
+        TEXT totales_guardados
+        varchar huella_totales
+        datetime fecha_guardado
+        bigint cliente_id FK
+    }
+    frontend_data_clienteregistro |o--o{ frontend_data_borradorregistro : cliente_id
+    frontend_data_cargainicial {
+        varchar clave PK
+        datetime fecha
+    }
+    frontend_data_clienteregistro {
+        INTEGER id PK
+        varchar nombre
+        varchar identificacion UK
+        varchar tipo_identificacion
+        varchar telefono
+        varchar direccion
+        varchar email
+        bool activo
+        datetime fecha_registro
+        datetime fecha_modificacion
+    }
+    frontend_data_configuracionemisor {
+        varchar clave PK
+        TEXT datos
+    }
+    frontend_data_eventooperacion {
+        INTEGER id PK
+        datetime fecha
+        varchar evento
+        TEXT detalle
+        char operacion_id FK
+    }
+    frontend_data_operacionemision ||--o{ frontend_data_eventooperacion : operacion_id
+    frontend_data_eventoregistro {
+        INTEGER id PK
+        datetime timestamp
+        varchar usuario
+        varchar tipo_usuario
+        varchar modulo
+        varchar modulo_display
+        varchar titulo
+        TEXT descripcion
+        varchar referencia_tipo
+        bigint_unsigned referencia_id
+        varchar referencia_codigo
+        varchar resultado
+        varchar resultado_display
+        varchar codigo_error
+        varchar ip
+        varchar hash_seguridad
+        TEXT detalles_tecnicos
+    }
+    frontend_data_facturaregistro {
+        INTEGER id PK
+        varchar e_ncf UK
+        varchar tipo_ecf
+        datetime fecha_emision
+        decimal monto_total
+        varchar estado
+        varchar track_id
+        integer_unsigned total_conceptos
+        varchar huella_seguridad
+        TEXT lineas
+        varchar tipo_ingreso
+        varchar tipo_pago
+        varchar forma_pago
+        date fecha_vencimiento
+        varchar vencimiento_secuencia
+        TEXT causal_anulacion
+        varchar acta_anulacion
+        varchar fecha_anulacion
+        char borrador_id FK,UK
+        bigint cliente_id FK
+    }
+    frontend_data_clienteregistro ||--o{ frontend_data_facturaregistro : cliente_id
+    frontend_data_borradorregistro |o--o| frontend_data_facturaregistro : borrador_id
+    frontend_data_operacionemision {
+        char id PK
+        bigint_unsigned numero
+        varchar e_ncf UK
+        varchar estado
+        datetime creada
+        datetime actualizada
+        TEXT instantanea
+        TEXT xml
+        varchar xml_sha256
+        integer_unsigned intentos
+        datetime proximo_intento
+        char bloqueo_token
+        datetime bloqueo_hasta
+        datetime envio_iniciado
+        TEXT ultimo_error
+        char borrador_id FK,UK
+        bigint factura_id FK,UK
+        varchar secuencia_id FK
+        TEXT resultado_entidad
+        TEXT firma
+    }
+    frontend_data_secuencialocal ||--o{ frontend_data_operacionemision : secuencia_id
+    frontend_data_facturaregistro ||--o| frontend_data_operacionemision : factura_id
+    frontend_data_borradorregistro ||--o| frontend_data_operacionemision : borrador_id
+    frontend_data_secuencialocal {
+        varchar tipo_ecf PK
+        bigint_unsigned siguiente
+        bigint_unsigned limite
+        bool activa
+        date vencimiento
+    }
+    usuarios_intentoacceso {
+        varchar clave PK
+        integer_unsigned fallos
+        datetime inicio
+    }
+    usuarios_usuario {
+        INTEGER id PK
+        varchar password
+        datetime last_login
+        bool is_superuser
+        varchar username UK
+        varchar first_name
+        varchar last_name
+        varchar email
+        bool is_staff
+        bool is_active
+        datetime date_joined
+        varchar rol
+        integer_unsigned session_version
+    }
+    usuarios_usuario_groups {
+        INTEGER id PK
+        bigint usuario_id FK
+        INTEGER group_id FK
+    }
+    auth_group ||--o{ usuarios_usuario_groups : group_id
+    usuarios_usuario ||--o{ usuarios_usuario_groups : usuario_id
+    usuarios_usuario_user_permissions {
+        INTEGER id PK
+        bigint usuario_id FK
+        INTEGER permission_id FK
+    }
+    auth_permission ||--o{ usuarios_usuario_user_permissions : permission_id
+    usuarios_usuario ||--o{ usuarios_usuario_user_permissions : usuario_id

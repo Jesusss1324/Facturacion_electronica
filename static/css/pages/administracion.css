@@ -1,0 +1,9 @@
+.admin-card { padding: 24px; margin-bottom: 24px; }
+.admin-card form { max-width: 720px; }
+.admin-card form p { margin: 16px 0; }
+.admin-card label { display: block; margin-bottom: 6px; font-weight: 600; }
+.admin-card input:not([type=hidden]):not([type=checkbox]), .admin-card select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; color: #0f172a; background: #fff; }
+.admin-card .helptext { display: block; color: #475569; font-size: .85rem; margin-top: 6px; }
+.admin-card .errorlist { color: #b91c1c; padding-left: 20px; }
+.break-anywhere { overflow-wrap: anywhere; }
+.admin-card .table-responsive { overflow-x: auto; }

@@ -15,6 +15,12 @@ XS = {'xs': 'http://www.w3.org/2001/XMLSchema'}
 DS = 'http://www.w3.org/2000/09/xmldsig#'
 
 
+def cargar_y_comprobar_xsd(xml, tipo):
+    ok, detalle = comprobar_xsd(analizar(xml.encode('utf-8')), tipo)
+    if not ok:
+        raise ValueError('XML firmado no conforme al XSD completo: ' + detalle)
+
+
 def analizar(raw):
     if not raw or len(raw) > MAX_XML:
         raise ValueError('XML vacío o mayor de 1 MiB.')
@@ -152,8 +158,12 @@ def validar(root):
         add('PAGOS', total is not None and pagos == total, 'La suma de las formas de pago coincide con el total (perfil local).')
     except (InvalidOperation, ValueError, TypeError):
         add('CALCULOS', False, 'Importes no válidos para realizar los cálculos.')
-    checks.append({'codigo': 'FIRMA', 'estado': 'pendiente', 'origen': 'etapa futura',
-                   'detalle': 'Verificación criptográfica no implementada; no se concede aceptación fiscal.'})
+    from comprobantes.signature import verificar_xml
+    try:
+        firma = verificar_xml(etree.tostring(root))
+        add('FIRMA', True, 'Firma RSA-SHA256 íntegra, certificado vigente y registrado en confianza local. SHA256=' + firma['sha256_certificado'], 'XML-DSig y confianza local')
+    except ValueError as error:
+        add('FIRMA', False, str(error), 'XML-DSig y confianza local')
     if tipo == '32' and total is not None and total < Decimal('250000'):
         checks.append({'codigo': 'RFCE', 'estado': 'pendiente', 'origen': 'límite de la recreación',
                        'detalle': 'Recepción diagnóstica del E32 completo. El circuito RFCE oficial es una extensión pendiente.'})

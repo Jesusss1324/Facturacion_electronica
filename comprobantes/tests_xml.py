@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
@@ -15,11 +16,10 @@ from .views_xml import construir_xml_factura
 
 @override_settings(
     DEBUG=True,
-    FRONTEND_AUTH_ENABLED=True,
-    SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies',
+    SESSION_ENGINE='django.contrib.sessions.backends.db',
 )
 @override_settings(FRONTEND_DATA_BACKEND="memory")
-class DocumentoXmlTests(SimpleTestCase):
+class DocumentoXmlTests(AuthenticatedTestCase):
     def test_xml_roundtrips_special_characters_without_injected_elements(self):
         from dataclasses import replace
         from xml.etree.ElementTree import fromstring

@@ -1,0 +1,22 @@
+{
+  "comprobado_utc": "2026-11-16T15:32:34.399851+00:00",
+  "respaldo": "nuevo-negocio-vacio-20261116-113014.ecfbak",
+  "respaldo_sha256": "eac8020d6e88da9e5da6ba7ad0846d2ca4898a16fa737c8901ab3e4757639296",
+  "resumen": {
+    "facturas": 0,
+    "operaciones": 0,
+    "recepciones": 0,
+    "siguientes": {
+      "31": 1,
+      "32": 1
+    }
+  },
+  "archivos_restaurados_con_hash_identico": 4,
+  "origen_sin_modificar": true,
+  "restauracion_temporal_eliminada": true,
+  "entidad_http": 200,
+  "facturacion_http": 200,
+  "instancia_recuperada": true,
+  "primer_acceso_y_pantallas_vacias_http": true,
+  "servidores_cerrados": true
+}

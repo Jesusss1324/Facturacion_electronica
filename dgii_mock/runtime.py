@@ -12,7 +12,7 @@ from urllib.request import urlopen
 from django.conf import settings
 from django.core.management import call_command
 from django.db import connections
-from .security import token
+from .security import token, instance_id
 
 
 def inicializar():
@@ -20,25 +20,29 @@ def inicializar():
     token(create=True)
 
 
-def ejecutar():
+def ejecutar(stop_event=None):
     from .service import procesar_recepciones
-    while True:
+    while stop_event is None or not stop_event.is_set():
         try:
             procesar_recepciones()
         except Exception:
             logging.getLogger(__name__).exception('No se pudo procesar la cola de la entidad')
         finally:
             connections.close_all()
-        time.sleep(1)
+        if stop_event is None:
+            time.sleep(1)
+        else:
+            stop_event.wait(1)
 
 
 def iniciar_servidor():
     inicializar()
     try:
         with urlopen(settings.LOCAL_ENTITY_URL + '/health/', timeout=1) as response:
-            if json.load(response).get('servicio') == 'entidad-local-ecf':
+            data = json.load(response)
+            if data.get('servicio') == 'entidad-local-ecf' and data.get('instancia') == instance_id():
                 return
-            raise RuntimeError('El puerto de la entidad está ocupado por otro servicio.')
+            raise RuntimeError('El puerto de la entidad está ocupado por otro servicio o instalación. No se reutiliza.')
     except OSError:
         pass
     from urllib.parse import urlsplit

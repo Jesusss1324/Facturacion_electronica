@@ -1,4 +1,4 @@
-"""Operaciones locales persistentes. No firma ni envía documentos todavía."""
+"""Reserva, preparación y firma de operaciones locales persistentes."""
 import json
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -19,9 +19,10 @@ from .models import (EventoOperacion, EventoRegistro, FacturaRegistro,
 from .serialization import entidad, registro
 
 
-def evento(op, nombre, detalle=''):
+def evento(op, nombre, detalle='', usuario=None):
     EventoOperacion.objects.create(operacion=op, evento=nombre, detalle=detalle)
-    EventoRegistro.objects.create(timestamp=timezone.now(), usuario='sistema', tipo_usuario='Sistema',
+    EventoRegistro.objects.create(timestamp=timezone.now(), usuario=usuario.get_username() if usuario else 'sistema',
+        tipo_usuario=usuario.get_rol_display() if usuario else 'Sistema',
         modulo='facturacion', modulo_display='Facturación', titulo=nombre, descripcion=detalle,
         referencia_tipo='factura', referencia_id=op.factura_id, referencia_codigo=op.e_ncf,
         resultado='informativo', resultado_display='Informativo', ip='127.0.0.1',
@@ -29,7 +30,7 @@ def evento(op, nombre, detalle=''):
 
 
 @transaction.atomic
-def reservar_emision(repo, borrador_id, huella):
+def reservar_emision(repo, borrador_id, huella, usuario=None):
     from comprobantes.totales import huella_borrador, revisar_borrador
     if not borrador_id:
         raise ValueError('Selecciona un borrador válido.')
@@ -70,9 +71,11 @@ def reservar_emision(repo, borrador_id, huella):
         vencimiento_secuencia=secuencia.vencimiento.strftime('%d/%m/%Y') if secuencia.vencimiento else '')
     snapshot = json.loads(json.dumps({'factura': registro(entidad(factura, Factura)),
         'cliente': registro(cliente), 'emisor': emisor, 'totales': resumen}, cls=DjangoJSONEncoder))
+    if usuario:
+        snapshot['operador'] = {'id': usuario.pk, 'username': usuario.get_username(), 'rol': usuario.rol}
     op = OperacionEmision.objects.create(borrador_id=borrador.id, factura=factura,
         secuencia=secuencia, numero=numero, e_ncf=encf, instantanea=snapshot)
-    evento(op, 'secuencia_reservada', 'Operación local creada; secuencia reservada de forma definitiva.')
+    evento(op, 'secuencia_reservada', 'Operación local creada; secuencia reservada de forma definitiva.', usuario=usuario)
     return entidad(factura, Factura)
 
 
@@ -129,7 +132,7 @@ def _snapshot_entity(data, cls):
 
 
 @transaction.atomic
-def terminar_preparacion(operacion_id, token, xml='', error=''):
+def terminar_preparacion(operacion_id, token, xml='', error='', firma=None):
     op = OperacionEmision.objects.filter(pk=operacion_id, estado='procesando',
         bloqueo_token=token, bloqueo_hasta__gt=timezone.now()).first()
     if op is None:
@@ -144,9 +147,12 @@ def terminar_preparacion(operacion_id, token, xml='', error=''):
     else:
         op.xml = xml
         op.xml_sha256 = sha256(xml.encode('utf-8')).hexdigest()
+        op.firma = firma or {}
         op.estado = 'preparada'
         op.proximo_intento = None
-        evento(op, 'documento_preparado', 'XML representativo guardado; pendientes XSD, firma y entidad local.')
+        evento(op, 'documento_preparado', 'XML firmado guardado; listo para la entidad local.' if firma else 'XML local guardado sin firma.')
+        if firma:
+            evento(op, 'documento_firmado', f"RSA-SHA256; certificado SHA256={firma['sha256_certificado']}")
     op.save()
     return True
 
@@ -176,8 +182,12 @@ def procesar_pendientes(limite=100, operacion_id=None):
             continue
         try:
             xml = xml_operacion(op)
+            from comprobantes.signature import firmar_xml
+            xml, firma = firmar_xml(xml)
+            from dgii_mock.validation import cargar_y_comprobar_xsd
+            cargar_y_comprobar_xsd(xml, op.instantanea['factura']['tipo_ecf'])
         except Exception as error:
             terminar_preparacion(op.id, op.bloqueo_token, error=f'{type(error).__name__}: {error}')
         else:
-            preparadas += terminar_preparacion(op.id, op.bloqueo_token, xml=xml)
+            preparadas += terminar_preparacion(op.id, op.bloqueo_token, xml=xml, firma=firma)
     return preparadas

@@ -1,0 +1,65 @@
+erDiagram
+    dgii_mock_administradorentidad {
+        varchar clave PK
+        varchar usuario UK
+        varchar password
+    }
+    dgii_mock_auditoriaentidad {
+        INTEGER id PK
+        datetime fecha
+        varchar actor
+        varchar accion
+        TEXT detalle
+        char recepcion_id FK
+    }
+    dgii_mock_recepcionlocal |o--o{ dgii_mock_auditoriaentidad : recepcion_id
+    dgii_mock_configuracionentidad {
+        varchar clave PK
+        bool automatico
+        varchar escenario
+        integer_unsigned demora_segundos
+        varchar rnc_autorizado
+        bool semilla_cargada
+    }
+    dgii_mock_contribuyentelocal {
+        INTEGER id PK
+        varchar identificacion UK
+        varchar nombre
+        bool activo
+        bool emisor
+        bool receptor_credito
+    }
+    dgii_mock_intentoaccesoentidad {
+        INTEGER id PK
+        varchar ip
+        datetime fecha
+    }
+    dgii_mock_rangolocal {
+        INTEGER id PK
+        varchar tipo
+        bigint_unsigned desde
+        bigint_unsigned hasta
+        date vencimiento
+        bool activo
+        bigint emisor_id FK
+    }
+    dgii_mock_contribuyentelocal ||--o{ dgii_mock_rangolocal : emisor_id
+    dgii_mock_recepcionlocal {
+        char track_id PK
+        varchar emisor
+        varchar encf
+        varchar tipo
+        TEXT xml
+        varchar sha256
+        varchar estado
+        datetime recibida
+        datetime procesar_desde
+        datetime procesada
+        TEXT comprobaciones
+    }
+    django_migrations {
+        INTEGER id PK
+        varchar app
+        varchar name
+        datetime applied
+    }

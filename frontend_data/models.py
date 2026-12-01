@@ -113,6 +113,7 @@ class OperacionEmision(models.Model):
         CONSULTANDO = 'consultando', 'Consultando recepción'
         RECIBIDO = 'recibido', 'Recibido; pendiente de validación'
         VALIDADO = 'validado_sin_firma', 'Validado localmente; firma pendiente'
+        VALIDADO_FIRMADO = 'validado_con_firma', 'Validado y firmado en entorno local'
         RECHAZADO = 'rechazado', 'Rechazado por la entidad local'
         CONFLICTO = 'conflicto', 'Conflicto de documento; revisión requerida'
 
@@ -135,6 +136,7 @@ class OperacionEmision(models.Model):
     envio_iniciado = models.DateTimeField(null=True, blank=True)
     ultimo_error = models.TextField(blank=True)
     resultado_entidad = models.JSONField(default=dict)
+    firma = models.JSONField(default=dict)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['secuencia', 'numero'], name='reserva_unica_por_tipo')]

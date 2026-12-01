@@ -70,15 +70,17 @@ class Factura:
 
     @property
     def estado_display(self):
+        if self.estado == 'firmado_local':
+            return 'Validado y firmado en entorno local'
         return {'aprobado': 'Aprobado', 'rechazado': 'Rechazado', 'anulado': 'Anulado', 'generado': 'Preparando recepción local', 'enviado': 'Recibido; pendiente de validación', 'validado': 'Validado localmente; firma pendiente'}.get(self.estado, 'En proceso')
 
     @property
     def track_id_display(self):
         if self.track_id:
             return self.track_id
-        if self.estado in ('generado', 'enviado', 'validado'):
+        if self.estado in ('generado', 'enviado', 'validado', 'firmado_local'):
             return 'Pendiente de recepción'
-        return f'DGII-REC-{89240000 + self.id}'
+        return 'Sin seguimiento registrado'
 
     @property
     def condicion_pago_display(self):
@@ -98,6 +100,31 @@ class Factura:
 class ResumenFactura:
     factura: Factura
     cliente: Cliente
+    operacion: object = None
+
+    @property
+    def origen(self):
+        return 'local' if self.operacion is not None else 'historico'
+
+    @property
+    def origen_display(self):
+        return 'Emisión local' if self.operacion is not None else 'Demostración / sin operación'
+
+    @property
+    def estado_display(self):
+        if self.operacion is not None:
+            return self.operacion.get_estado_display()
+        return self.factura.estado_display + ' (histórico sin operación)'
+
+    @property
+    def track_id(self):
+        if self.operacion is not None:
+            return self.operacion.resultado_entidad.get('trackId') or self.factura.track_id
+        return self.factura.track_id
+
+    @property
+    def seguimiento_display(self):
+        return self.track_id or ('Pendiente de recepción' if self.operacion is not None else 'Sin seguimiento registrado')
 
 
 @dataclass(frozen=True)

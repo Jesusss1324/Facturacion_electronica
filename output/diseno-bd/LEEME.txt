@@ -1,0 +1,7 @@
+DISENO DE LAS BASES DE DATOS - FACTURACION ELECTRONICA
+
+Abrir diseno-bases-datos.html en un navegador. Incluye 35 tablas, 235 campos, relaciones, indices y definiciones Django disponibles.
+
+Los archivos *-esquema.sql contienen solo estructura, sin datos; cada uno corresponde a una base independiente. Los archivos *-diagrama.mmd contienen diagramas entidad-relacion en formato Mermaid. estructura.json contiene los metadatos para otras herramientas.
+
+Extraer todos los archivos juntos para conservar los enlaces del documento. No se modificaron las bases originales.

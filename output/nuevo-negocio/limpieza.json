@@ -1,0 +1,42 @@
+{
+  "respaldo": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\.local\\respaldos\\antes-negocio-nuevo-20261116-112916.ecfbak",
+  "resumen_anterior": {
+    "facturas": 128,
+    "operaciones": 0,
+    "recepciones": 0,
+    "siguientes": {
+      "31": 129,
+      "32": 128
+    }
+  },
+  "registros_eliminados": {
+    "main.dgii_mock_logtransaccion": 0,
+    "main.dgii_mock_colacontingencia": 0,
+    "main.comprobantes_itemcomprobante": 0,
+    "main.comprobantes_comprobante": 0,
+    "main.comprobantes_receptor": 0,
+    "main.emisores_certificado": 0,
+    "main.emisores_emisor": 0,
+    "main.frontend_data_eventooperacion": 0,
+    "main.frontend_data_operacionemision": 0,
+    "main.frontend_data_facturaregistro": 128,
+    "main.frontend_data_borradorregistro": 0,
+    "main.frontend_data_clienteregistro": 44,
+    "main.frontend_data_eventoregistro": 234,
+    "main.usuarios_intentoacceso": 0,
+    "main.django_session": 0,
+    "main.django_admin_log": 0,
+    "autoridad.dgii_mock_auditoriaentidad": 0,
+    "autoridad.dgii_mock_recepcionlocal": 0,
+    "autoridad.dgii_mock_rangolocal": 2,
+    "autoridad.dgii_mock_contribuyentelocal": 45,
+    "autoridad.dgii_mock_intentoaccesoentidad": 0
+  },
+  "material_firma_retirado": 4,
+  "usuarios_conservados": true,
+  "secuencias": {
+    "31": 1,
+    "32": 1
+  },
+  "emision_habilitada": false
+}

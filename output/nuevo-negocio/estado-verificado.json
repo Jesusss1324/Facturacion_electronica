@@ -1,0 +1,23 @@
+{
+  "clientes": 0,
+  "facturas": 0,
+  "borradores": 0,
+  "operaciones": 0,
+  "auditoria": 0,
+  "padron_mock": 0,
+  "rangos_mock": 0,
+  "recepciones_mock": 0,
+  "emisor_vacio": true,
+  "secuencias": [
+    {
+      "tipo": "31",
+      "siguiente": 1,
+      "activa": false
+    },
+    {
+      "tipo": "32",
+      "siguiente": 1,
+      "activa": false
+    }
+  ]
+}

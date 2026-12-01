@@ -9,7 +9,7 @@
     <div class="clients-title"><h1>Clientes</h1><span class="badge badge-info">Directorio e-CF</span></div>
     <p class="text-muted">Consulta y administra los clientes registrados para la emisión de comprobantes electrónicos.</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'clientes:crear' %}">{% include 'includes/icon.html' with name='plus' %} Nuevo cliente</a>
+  {% if puede_emitir %}<a class="btn btn-primary" href="{% url 'clientes:crear' %}">{% include 'includes/icon.html' with name='plus' %} Nuevo cliente</a>{% endif %}
 </header>
 {% endblock %}
 {% block content %}
@@ -56,13 +56,13 @@
               <button class="btn btn-icon" type="button" popovertarget="client-actions-{{ cliente.id }}" aria-label="Acciones de {{ cliente.nombre }}">{% include 'includes/icon.html' with name='more' %}</button>
               <div class="action-popover" id="client-actions-{{ cliente.id }}" popover="auto" aria-label="Acciones de {{ cliente.nombre }}">
                 <a href="{% url 'clientes:detalle' pk=cliente.id %}">{% include 'includes/icon.html' with name='eye' %} Ver detalles</a>
-                <a href="{% url 'clientes:editar' pk=cliente.id %}">{% include 'includes/icon.html' with name='edit' %} Editar</a>
-                {% if cliente.activo %}<a href="{% url 'comprobantes:nueva' %}?cliente={{ cliente.id }}">{% include 'includes/icon.html' with name='invoices' %} Crear factura <span class="badge badge-info">e-CF</span></a>{% endif %}
-                <form method="post" action="{% url 'clientes:cambiar_estado' pk=cliente.id %}" data-state-form data-client-name="{{ cliente.nombre }}" data-action-label="{% if cliente.activo %}Inactivar{% else %}Reactivar{% endif %}">
+                {% if puede_emitir %}<a href="{% url 'clientes:editar' pk=cliente.id %}">{% include 'includes/icon.html' with name='edit' %} Editar</a>{% endif %}
+                {% if cliente.activo %}{% if puede_emitir %}<a href="{% url 'comprobantes:nueva' %}?cliente={{ cliente.id }}">{% include 'includes/icon.html' with name='invoices' %} Crear factura <span class="badge badge-info">e-CF</span></a>{% endif %}{% endif %}
+                {% if puede_emitir %}<form method="post" action="{% url 'clientes:cambiar_estado' pk=cliente.id %}" data-state-form data-client-name="{{ cliente.nombre }}" data-action-label="{% if cliente.activo %}Inactivar{% else %}Reactivar{% endif %}">
                   {% csrf_token %}<input type="hidden" name="activo" value="{% if cliente.activo %}0{% else %}1{% endif %}">
                   <input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="estado" value="{{ estado }}"><input type="hidden" name="page" value="{{ page_obj.number }}">
                   <button class="{% if cliente.activo %}text-danger{% endif %}" type="submit">{% include 'includes/icon.html' with name='minus-circle' %} {% if cliente.activo %}Inactivar{% else %}Reactivar{% endif %} cliente</button>
-                </form>
+                </form>{% endif %}
               </div>
             </div>
           </td>
@@ -91,7 +91,7 @@
       <span class="empty-state-icon">{% include 'includes/icon.html' with name='users' %}</span>
       <h2>No hay clientes registrados todavía</h2>
       <p class="text-muted">Registra tu primer cliente para comenzar a emitir comprobantes electrónicos.</p>
-      <a class="btn btn-primary" href="{% url 'clientes:crear' %}">{% include 'includes/icon.html' with name='users' %} Registrar primer cliente</a>
+      {% if puede_emitir %}<a class="btn btn-primary" href="{% url 'clientes:crear' %}">{% include 'includes/icon.html' with name='users' %} Registrar primer cliente</a>{% endif %}
     </div>
     {% endif %}
   </section>

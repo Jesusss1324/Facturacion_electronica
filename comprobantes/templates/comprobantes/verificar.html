@@ -1,0 +1,24 @@
+{% extends 'layouts/public.html' %}
+{% load ui_format %}
+{% block title %}Consulta local de comprobante{% endblock %}
+{% block content %}
+<section class="card" style="max-width: 680px; margin: 2rem auto; padding: 1.5rem; overflow-wrap: anywhere;">
+  <h1>Consulta local de comprobante</h1>
+  <p><strong>Sin validez fiscal. Esta consulta no corresponde a DGII.</strong></p>
+  {% if integro %}
+    <h2>Documento guardado coincide con el QR</h2>
+    <dl>
+      <dt>Comprobante</dt><dd>{{ encf }}</dd>
+      <dt>Emisor</dt><dd>{{ emisor }} · RNC {{ rnc }}</dd>
+      <dt>Total de la emisión</dt><dd>{{ total|moneda_rd }}</dd>
+      <dt>Estado local</dt><dd>{{ estado }}</dd>
+      <dt>Firma XML</dt><dd>{% if firma_verificada %}Verificada por la entidad local en el resultado guardado.{% elif firmado %}Documento firmado con certificado de desarrollo; consulta el resultado de la entidad.{% else %}Sin firma digital registrada.{% endif %}</dd>
+    </dl>
+  {% else %}
+    <h2 role="alert">El XML guardado no coincide con su huella</h2>
+    <p>No se confirma la integridad ni la firma de este documento. Revisa la operación desde facturación.</p>
+  {% endif %}
+  <p>SHA-256 del XML de referencia:</p><code>{{ sha256 }}</code>
+  <p>La comparación identifica el XML almacenado. No certifica un archivo externo ni una autorización fiscal. Sólo funciona mientras esta instalación local está disponible.</p>
+</section>
+{% endblock %}

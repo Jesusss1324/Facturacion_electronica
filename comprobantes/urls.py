@@ -13,10 +13,12 @@ from .views_resultado import ResultadoEmisionView
 from .views_revision import RevisionFacturaView
 from .views_totales import TotalesCondicionesView
 from .views_xml import DocumentoXmlView, DescargarXmlView
+from .views_qr import CodigoQRView, VerificarComprobanteView
 
 app_name = 'comprobantes'
 
 urlpatterns = [
+    path('verificar/<uuid:operacion_id>/<str:huella>/', VerificarComprobanteView.as_view(), name='verificar'),
     path('', HistorialFacturasView.as_view(), name='historial'),
     path('nueva/', ProtectedRedirectView.as_view(pattern_name='comprobantes:tipo', query_string=True), name='nueva'),
     path('nueva/tipo/', TipoComprobanteView.as_view(), name='tipo'),
@@ -36,4 +38,5 @@ urlpatterns = [
     path('<int:pk>/pdf/', RepresentacionImpresaPdfView.as_view(), name='pdf'),
     path('<int:pk>/xml/descargar/', DescargarXmlView.as_view(), name='descargar_xml'),
     path('<int:pk>/pdf/descargar/', DescargarPdfView.as_view(), name='descargar_pdf'),
+    path('<int:pk>/qr.svg', CodigoQRView.as_view(), name='qr'),
 ]

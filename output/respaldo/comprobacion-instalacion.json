@@ -1,0 +1,21 @@
+{
+  "comprobado_utc": "2026-11-16T14:24:49.998874+00:00",
+  "respaldo": "facturacion-20261116-102156.ecfbak",
+  "respaldo_sha256": "7c907ce5abf5e94cc55652a2e5df2d3a476d44baf29a918d6f3abbd9a3af22e6",
+  "resumen": {
+    "facturas": 128,
+    "operaciones": 0,
+    "recepciones": 0,
+    "siguientes": {
+      "31": 129,
+      "32": 128
+    }
+  },
+  "archivos_restaurados_con_hash_identico": 8,
+  "origen_sin_modificar": true,
+  "restauracion_temporal_eliminada": true,
+  "entidad_http": 200,
+  "facturacion_http": 200,
+  "instancia_recuperada": true,
+  "servidores_cerrados": true
+}

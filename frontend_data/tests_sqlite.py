@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
@@ -11,6 +12,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from comprobantes.totales import huella_borrador
+from comprobantes.signature_testing import CertificadosPruebaMixin
 from .entities import LineaFactura
 from .fixtures import build_clientes, build_facturas, build_logs
 from .models import ClienteRegistro, FacturaRegistro
@@ -19,9 +21,8 @@ from .seed import cargar_demo
 from .sqlite_repository import SQLiteRepository
 
 
-@override_settings(LOCAL_ENTITY_ENABLED=False, FRONTEND_DATA_BACKEND='sqlite', DEBUG=True, FRONTEND_AUTH_ENABLED=True,
-                   SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies')
-class SQLiteRepositoryTests(TestCase):
+@override_settings(LOCAL_ENTITY_ENABLED=False, FRONTEND_DATA_BACKEND='sqlite', DEBUG=True, SESSION_ENGINE='django.contrib.sessions.backends.db')
+class SQLiteRepositoryTests(CertificadosPruebaMixin, AuthenticatedTestCase):
     def test_runtime_reads_only_sqlite_and_emitter_changes_reach_views_and_xml(self):
         from unittest.mock import patch
         from .configuration import get_emisor_info
@@ -39,6 +40,7 @@ class SQLiteRepositoryTests(TestCase):
             self.assertContains(self.client.get('/facturas/1/pdf/'), 'Emisor actualizado &amp; verificado')
 
     def setUp(self):
+        super().setUp()
         self.repo = get_repository()
 
     def draft(self):
@@ -158,7 +160,7 @@ class SQLiteRepositoryTests(TestCase):
             self.repo.get_borrador(uuid4())
 
 
-class SQLiteProcessTests(SimpleTestCase):
+class SQLiteProcessTests(AuthenticatedTestCase):
     def test_restart_and_simultaneous_processes_keep_data_and_one_emission(self):
         """Base temporal en disco: cada subprocess abre su propia conexión SQLite."""
         import os
@@ -214,6 +216,9 @@ f = repo.factura_emitida_borrador(b.id)
 assert f is not None and f.lineas == b.lineas
 from frontend_data.emission import procesar_pendientes
 from frontend_data.models import OperacionEmision, SecuenciaLocal
+from comprobantes.certificates import crear_certificado
+from frontend_data.configuration import get_emisor_info
+crear_certificado(get_emisor_info()['rnc_raw'])
 assert procesar_pendientes() == 1
 op = OperacionEmision.objects.get(factura_id=f.id)
 assert op.estado == 'preparada' and op.xml and op.intentos == 2
@@ -228,7 +233,9 @@ print('persistencia verificada')
         temporary_root = Path(settings.BASE_DIR) / 'tmp'
         temporary_root.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=temporary_root) as directory:
-            env = dict(os.environ, PERSISTENCE_TEST_DB=str(Path(directory) / 'prueba.sqlite3'))
+            env = dict(os.environ, PERSISTENCE_TEST_DB=str(Path(directory) / 'prueba.sqlite3'),
+                       LOCAL_XML_SIGNING_DIR=str(Path(directory) / 'firma'),
+                       LOCAL_XML_TRUST_DIR=str(Path(directory) / 'confianza'))
 
             def run(code):
                 result = subprocess.run([sys.executable, '-c', prelude + code],

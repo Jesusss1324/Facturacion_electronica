@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,7 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-y!ci7rla=!9e4yw%0u6$p=-y@79z$htkk0jvhf1(n$c2&^glks'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -56,7 +57,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'usuarios.frontend_auth.FrontendAuthenticationMiddleware',
+    'usuarios.permissions.PermisosMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -136,11 +137,11 @@ LOGIN_URL = 'usuarios:login'
 LOGIN_REDIRECT_URL = 'core:inicio'
 LOGOUT_REDIRECT_URL = 'usuarios:login'
 
-# Acceso local durante el desarrollo del frontend, sin usuarios ni sesiones SQL.
-FRONTEND_AUTH_ENABLED = DEBUG
-if FRONTEND_AUTH_ENABLED:
-    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
-    SESSION_COOKIE_NAME = 'frontend_sessionid'
+# Identidades persistentes y sesiones revocables en servidor.
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+SESSION_COOKIE_NAME = 'facturacion_sessionid'
+SESSION_COOKIE_AGE = 28800
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 
 # Email
@@ -168,8 +169,16 @@ LOCAL_ENTITY_TOKEN_FILE = BASE_DIR / '.local' / 'entidad-api.key'
 LOCAL_ENTITY_ENABLED = True
 
 # Rutas opcionales para pruebas aisladas y el futuro empaquetado.
-import os
 DATABASES['default']['NAME'] = Path(os.environ.get('FACTURACION_DB', str(BASE_DIR / 'db.sqlite3')))
 DATABASES['entidad']['NAME'] = Path(os.environ.get('ENTIDAD_DB', str(BASE_DIR / 'entidad.sqlite3')))
 LOCAL_ENTITY_URL = os.environ.get('LOCAL_ENTITY_URL', LOCAL_ENTITY_URL)
 LOCAL_ENTITY_TOKEN_FILE = Path(os.environ.get('LOCAL_ENTITY_TOKEN_FILE', str(LOCAL_ENTITY_TOKEN_FILE)))
+
+# Material de desarrollo privado y confianza pública independientes.
+LOCAL_XML_SIGNING_DIR = Path(os.environ.get('LOCAL_XML_SIGNING_DIR', str(BASE_DIR / '.local' / 'firma')))
+LOCAL_XML_TRUST_DIR = Path(os.environ.get('LOCAL_XML_TRUST_DIR', str(BASE_DIR / '.local' / 'entidad-confianza')))
+LOCAL_VERIFICATION_BASE_URL = os.environ.get('LOCAL_VERIFICATION_BASE_URL', 'http://127.0.0.1:8000')
+
+if not SECRET_KEY:
+    from usuarios.installation import installation_secret
+    SECRET_KEY = installation_secret(LOCAL_ENTITY_TOKEN_FILE.parent)

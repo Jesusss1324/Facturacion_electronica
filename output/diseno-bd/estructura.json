@@ -1,0 +1,4725 @@
+[
+  {
+    "name": "db.sqlite3",
+    "tables": [
+      {
+        "name": "auth_group",
+        "category": "Infraestructura Django",
+        "description": "Grupos de autorización de Django.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "name",
+            "type": "varchar(150)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_auth_group_1",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "name"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"auth_group\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" varchar(150) NOT NULL UNIQUE)"
+      },
+      {
+        "name": "auth_group_permissions",
+        "category": "Infraestructura Django",
+        "description": "Relación muchos a muchos entre grupos y permisos.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "group_id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "permission_id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "auth_permission",
+            "from": "permission_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          },
+          {
+            "id": 1,
+            "seq": 0,
+            "table": "auth_group",
+            "from": "group_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "auth_group_permissions_permission_id_84c5c92e",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 2,
+                "name": "permission_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "auth_group_permissions_group_id_b120cbf9",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "group_id"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "name": "auth_group_permissions_group_id_permission_id_0cd325b0_uniq",
+            "unique": 1,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "group_id"
+              },
+              {
+                "seqno": 1,
+                "cid": 2,
+                "name": "permission_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"auth_group_permissions\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"group_id\" integer NOT NULL REFERENCES \"auth_group\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"permission_id\" integer NOT NULL REFERENCES \"auth_permission\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "auth_permission",
+        "category": "Infraestructura Django",
+        "description": "Permisos de Django asociados con tipos de contenido.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "content_type_id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "codename",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 3,
+            "name": "name",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "django_content_type",
+            "from": "content_type_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "auth_permission_content_type_id_2f476e4b",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "content_type_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "auth_permission_content_type_id_codename_01ab375a_uniq",
+            "unique": 1,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "content_type_id"
+              },
+              {
+                "seqno": 1,
+                "cid": 2,
+                "name": "codename"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"auth_permission\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"content_type_id\" integer NOT NULL REFERENCES \"django_content_type\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"codename\" varchar(100) NOT NULL, \"name\" varchar(255) NOT NULL)"
+      },
+      {
+        "name": "comprobantes_comprobante",
+        "category": "Modelo fiscal inicial conservado",
+        "description": "Modelo fiscal inicial con emisor, receptor e importes; no es FacturaRegistro del circuito actual.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "tipo_ecf",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2, choices=TipoECF.choices)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "e_ncf",
+            "type": "varchar(19)",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=19, blank=True, null=True, unique=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "estado",
+            "type": "varchar(15)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=15, choices=Estado.choices, default=Estado.GENERADO)",
+              "on_delete": "",
+              "default_modelo": "Estado.GENERADO",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "fecha_emision",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now_add=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "monto_gravado",
+            "type": "decimal",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DecimalField",
+              "definicion": "models.DecimalField(max_digits=12, decimal_places=2, default=0)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "monto_exento",
+            "type": "decimal",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DecimalField",
+              "definicion": "models.DecimalField(max_digits=12, decimal_places=2, default=0)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 7,
+            "name": "itbis",
+            "type": "decimal",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DecimalField",
+              "definicion": "models.DecimalField(max_digits=12, decimal_places=2, default=0)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 8,
+            "name": "monto_total",
+            "type": "decimal",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DecimalField",
+              "definicion": "models.DecimalField(max_digits=12, decimal_places=2, default=0)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 9,
+            "name": "xml_content",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 10,
+            "name": "pdf_path",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=255, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 11,
+            "name": "motivo_rechazo",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=255, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 12,
+            "name": "emisor_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(Emisor, on_delete=models.PROTECT, related_name='comprobantes')",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          },
+          {
+            "cid": 13,
+            "name": "receptor_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(Receptor, on_delete=models.PROTECT, related_name='comprobantes')",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "comprobantes_receptor",
+            "from": "receptor_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          },
+          {
+            "id": 1,
+            "seq": 0,
+            "table": "emisores_emisor",
+            "from": "emisor_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "comprobantes_comprobante_receptor_id_e8e9c992",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 13,
+                "name": "receptor_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "comprobantes_comprobante_emisor_id_c3a85375",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 12,
+                "name": "emisor_id"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "name": "sqlite_autoindex_comprobantes_comprobante_1",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 2,
+                "name": "e_ncf"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"comprobantes_comprobante\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"tipo_ecf\" varchar(2) NOT NULL, \"e_ncf\" varchar(19) NULL UNIQUE, \"estado\" varchar(15) NOT NULL, \"fecha_emision\" datetime NOT NULL, \"monto_gravado\" decimal NOT NULL, \"monto_exento\" decimal NOT NULL, \"itbis\" decimal NOT NULL, \"monto_total\" decimal NOT NULL, \"xml_content\" text NOT NULL, \"pdf_path\" varchar(255) NOT NULL, \"motivo_rechazo\" varchar(255) NOT NULL, \"emisor_id\" bigint NOT NULL REFERENCES \"emisores_emisor\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"receptor_id\" bigint NOT NULL REFERENCES \"comprobantes_receptor\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "comprobantes_itemcomprobante",
+        "category": "Modelo fiscal inicial conservado",
+        "description": "Detalle normalizado del modelo fiscal inicial. Los conceptos del circuito actual viven en JSON.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "numero_linea",
+            "type": "integer unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveIntegerField",
+              "definicion": "models.PositiveIntegerField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "nombre_item",
+            "type": "varchar(200)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=200)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "cantidad",
+            "type": "decimal",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DecimalField",
+              "definicion": "models.DecimalField(max_digits=10, decimal_places=2)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "precio_unitario",
+            "type": "decimal",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DecimalField",
+              "definicion": "models.DecimalField(max_digits=12, decimal_places=2)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "monto_item",
+            "type": "decimal",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DecimalField",
+              "definicion": "models.DecimalField(max_digits=12, decimal_places=2)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "comprobante_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(Comprobante, on_delete=models.CASCADE, related_name='items')",
+              "on_delete": "models.CASCADE",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "comprobantes_comprobante",
+            "from": "comprobante_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "comprobantes_itemcomprobante_comprobante_id_edd40358",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 6,
+                "name": "comprobante_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"comprobantes_itemcomprobante\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"numero_linea\" integer unsigned NOT NULL CHECK (\"numero_linea\" >= 0), \"nombre_item\" varchar(200) NOT NULL, \"cantidad\" decimal NOT NULL, \"precio_unitario\" decimal NOT NULL, \"monto_item\" decimal NOT NULL, \"comprobante_id\" bigint NOT NULL REFERENCES \"comprobantes_comprobante\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "comprobantes_receptor",
+        "category": "Modelo fiscal inicial conservado",
+        "description": "Receptor del modelo fiscal inicial; separado de ClienteRegistro.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "rnc_cedula",
+            "type": "varchar(11)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=11)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "nombre",
+            "type": "varchar(200)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=200)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "email",
+            "type": "varchar(254)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "EmailField",
+              "definicion": "models.EmailField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [],
+        "ddl": "CREATE TABLE \"comprobantes_receptor\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"rnc_cedula\" varchar(11) NOT NULL, \"nombre\" varchar(200) NOT NULL, \"email\" varchar(254) NOT NULL)"
+      },
+      {
+        "name": "dgii_mock_colacontingencia",
+        "category": "Modelo fiscal inicial conservado",
+        "description": "Cola del modelo fiscal inicial, asociada uno a uno con Comprobante. Está en la base principal.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "intentos",
+            "type": "integer unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveIntegerField",
+              "definicion": "models.PositiveIntegerField(default=0)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "proximo_intento",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "comprobante_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "OneToOneField",
+              "definicion": "models.OneToOneField(Comprobante, on_delete=models.CASCADE, related_name='cola')",
+              "on_delete": "models.CASCADE",
+              "default_modelo": "",
+              "relacion": "OneToOneField"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "comprobantes_comprobante",
+            "from": "comprobante_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_dgii_mock_colacontingencia_1",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 3,
+                "name": "comprobante_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_colacontingencia\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"intentos\" integer unsigned NOT NULL CHECK (\"intentos\" >= 0), \"proximo_intento\" datetime NOT NULL, \"comprobante_id\" bigint NOT NULL UNIQUE REFERENCES \"comprobantes_comprobante\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "dgii_mock_logtransaccion",
+        "category": "Modelo fiscal inicial conservado",
+        "description": "Eventos del modelo fiscal inicial relacionados con Comprobante. Está en la base principal.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "evento",
+            "type": "varchar(50)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=50)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "detalle",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "timestamp",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now_add=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "comprobante_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(Comprobante, on_delete=models.CASCADE, related_name='logs')",
+              "on_delete": "models.CASCADE",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "comprobantes_comprobante",
+            "from": "comprobante_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "dgii_mock_logtransaccion_comprobante_id_2a6088ef",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 4,
+                "name": "comprobante_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_logtransaccion\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"evento\" varchar(50) NOT NULL, \"detalle\" text NOT NULL, \"timestamp\" datetime NOT NULL, \"comprobante_id\" bigint NOT NULL REFERENCES \"comprobantes_comprobante\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "django_admin_log",
+        "category": "Infraestructura Django",
+        "description": "Auditoría del administrador de Django.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "object_id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "object_repr",
+            "type": "varchar(200)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 3,
+            "name": "action_flag",
+            "type": "smallint unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 4,
+            "name": "change_message",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 5,
+            "name": "content_type_id",
+            "type": "INTEGER",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 6,
+            "name": "user_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 7,
+            "name": "action_time",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "usuarios_usuario",
+            "from": "user_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          },
+          {
+            "id": 1,
+            "seq": 0,
+            "table": "django_content_type",
+            "from": "content_type_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "django_admin_log_user_id_c564eba6",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 6,
+                "name": "user_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "django_admin_log_content_type_id_c4bce8eb",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 5,
+                "name": "content_type_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"django_admin_log\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"object_id\" text NULL, \"object_repr\" varchar(200) NOT NULL, \"action_flag\" smallint unsigned NOT NULL CHECK (\"action_flag\" >= 0), \"change_message\" text NOT NULL, \"content_type_id\" integer NULL REFERENCES \"django_content_type\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"user_id\" bigint NOT NULL REFERENCES \"usuarios_usuario\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"action_time\" datetime NOT NULL)"
+      },
+      {
+        "name": "django_content_type",
+        "category": "Infraestructura Django",
+        "description": "Catálogo de modelos utilizado por los permisos y el administrador.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "app_label",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "model",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "django_content_type_app_label_model_76bd3d3b_uniq",
+            "unique": 1,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "app_label"
+              },
+              {
+                "seqno": 1,
+                "cid": 2,
+                "name": "model"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"django_content_type\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"app_label\" varchar(100) NOT NULL, \"model\" varchar(100) NOT NULL)"
+      },
+      {
+        "name": "django_migrations",
+        "category": "Infraestructura Django",
+        "description": "Registro técnico de migraciones aplicadas en esta base.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "app",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "name",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 3,
+            "name": "applied",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [],
+        "ddl": "CREATE TABLE \"django_migrations\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"app\" varchar(255) NOT NULL, \"name\" varchar(255) NOT NULL, \"applied\" datetime NOT NULL)"
+      },
+      {
+        "name": "django_session",
+        "category": "Infraestructura Django",
+        "description": "Sesiones de autenticación de facturación. La entidad utiliza su propio mecanismo de sesión.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "session_key",
+            "type": "varchar(40)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "session_data",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "expire_date",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "django_session_expire_date_a5c62663",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 2,
+                "name": "expire_date"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "sqlite_autoindex_django_session_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "session_key"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"django_session\" (\"session_key\" varchar(40) NOT NULL PRIMARY KEY, \"session_data\" text NOT NULL, \"expire_date\" datetime NOT NULL)"
+      },
+      {
+        "name": "emisores_certificado",
+        "category": "Modelo fiscal inicial conservado",
+        "description": "Referencia de archivo y vigencia del certificado del modelo fiscal inicial.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "ruta_archivo",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=255)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "fecha_expiracion",
+            "type": "date",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateField",
+              "definicion": "models.DateField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "activo",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=True)",
+              "on_delete": "",
+              "default_modelo": "True",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "emisor_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(Emisor, on_delete=models.CASCADE, related_name='certificados')",
+              "on_delete": "models.CASCADE",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "emisores_emisor",
+            "from": "emisor_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "emisores_certificado_emisor_id_fb0d148b",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 4,
+                "name": "emisor_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"emisores_certificado\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"ruta_archivo\" varchar(255) NOT NULL, \"fecha_expiracion\" date NOT NULL, \"activo\" bool NOT NULL, \"emisor_id\" bigint NOT NULL REFERENCES \"emisores_emisor\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "emisores_emisor",
+        "category": "Modelo fiscal inicial conservado",
+        "description": "Modelo fiscal inicial de emisor, relacionado uno a uno con Usuario; separado de ConfiguracionEmisor.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "rnc",
+            "type": "varchar(11)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=11, unique=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "razon_social",
+            "type": "varchar(200)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=200)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "direccion",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=255, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "usuario_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "OneToOneField",
+              "definicion": "models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='emisor')",
+              "on_delete": "models.CASCADE",
+              "default_modelo": "",
+              "relacion": "OneToOneField"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "usuarios_usuario",
+            "from": "usuario_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_emisores_emisor_2",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 4,
+                "name": "usuario_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "sqlite_autoindex_emisores_emisor_1",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "rnc"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"emisores_emisor\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"rnc\" varchar(11) NOT NULL UNIQUE, \"razon_social\" varchar(200) NOT NULL, \"direccion\" varchar(255) NOT NULL, \"usuario_id\" bigint NOT NULL UNIQUE REFERENCES \"usuarios_usuario\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "frontend_data_borradorregistro",
+        "category": "Circuito actual",
+        "description": "Borrador de factura, conceptos JSON, condiciones de pago y confirmación de totales.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "char(32)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "UUIDField",
+              "definicion": "models.UUIDField(primary_key=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "tipo_ecf",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "fecha_creacion",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "fecha_emision",
+            "type": "date",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateField",
+              "definicion": "models.DateField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "tipo_ingreso",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2, default='01')",
+              "on_delete": "",
+              "default_modelo": "'01'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "tipo_pago",
+            "type": "varchar(10)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=10, default='contado')",
+              "on_delete": "",
+              "default_modelo": "'contado'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "termino_pago",
+            "type": "varchar(30)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=30, blank=True, default='30_dias')",
+              "on_delete": "",
+              "default_modelo": "'30_dias'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 7,
+            "name": "fecha_vencimiento",
+            "type": "date",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateField",
+              "definicion": "models.DateField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 8,
+            "name": "forma_pago",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2, default='02')",
+              "on_delete": "",
+              "default_modelo": "'02'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 9,
+            "name": "lineas",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField(default=list)",
+              "on_delete": "",
+              "default_modelo": "list",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 10,
+            "name": "revision_lineas",
+            "type": "integer unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveIntegerField",
+              "definicion": "models.PositiveIntegerField(default=0)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 11,
+            "name": "totales_guardados",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 12,
+            "name": "huella_totales",
+            "type": "varchar(64)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=64, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 13,
+            "name": "fecha_guardado",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 14,
+            "name": "cliente_id",
+            "type": "bigint",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(ClienteRegistro, null=True, on_delete=models.PROTECT)",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "frontend_data_clienteregistro",
+            "from": "cliente_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "frontend_data_borradorregistro_cliente_id_82997878",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 14,
+                "name": "cliente_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "sqlite_autoindex_frontend_data_borradorregistro_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_borradorregistro\" (\"id\" char(32) NOT NULL PRIMARY KEY, \"tipo_ecf\" varchar(2) NOT NULL, \"fecha_creacion\" datetime NULL, \"fecha_emision\" date NULL, \"tipo_ingreso\" varchar(2) NOT NULL, \"tipo_pago\" varchar(10) NOT NULL, \"termino_pago\" varchar(30) NOT NULL, \"fecha_vencimiento\" date NULL, \"forma_pago\" varchar(2) NOT NULL, \"lineas\" text NOT NULL CHECK ((JSON_VALID(\"lineas\") OR \"lineas\" IS NULL)), \"revision_lineas\" integer unsigned NOT NULL CHECK (\"revision_lineas\" >= 0), \"totales_guardados\" text NULL CHECK ((JSON_VALID(\"totales_guardados\") OR \"totales_guardados\" IS NULL)), \"huella_totales\" varchar(64) NOT NULL, \"fecha_guardado\" datetime NULL, \"cliente_id\" bigint NULL REFERENCES \"frontend_data_clienteregistro\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "frontend_data_cargainicial",
+        "category": "Circuito actual",
+        "description": "Marcas de carga inicial para evitar repetir importaciones de demostración.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "clave",
+            "type": "varchar(50)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=50, primary_key=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "fecha",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now_add=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_frontend_data_cargainicial_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "clave"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_cargainicial\" (\"clave\" varchar(50) NOT NULL PRIMARY KEY, \"fecha\" datetime NOT NULL)"
+      },
+      {
+        "name": "frontend_data_clienteregistro",
+        "category": "Circuito actual",
+        "description": "Directorio de clientes utilizado por la interfaz actual. Identificación única.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "nombre",
+            "type": "varchar(200)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=200)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "identificacion",
+            "type": "varchar(11)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=11, unique=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "tipo_identificacion",
+            "type": "varchar(10)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=10)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "telefono",
+            "type": "varchar(30)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=30, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "direccion",
+            "type": "varchar(500)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=500, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "email",
+            "type": "varchar(254)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "EmailField",
+              "definicion": "models.EmailField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 7,
+            "name": "activo",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=True, db_index=True)",
+              "on_delete": "",
+              "default_modelo": "True",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 8,
+            "name": "fecha_registro",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 9,
+            "name": "fecha_modificacion",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "frontend_data_clienteregistro_activo_a210e5b2",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 7,
+                "name": "activo"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "sqlite_autoindex_frontend_data_clienteregistro_1",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 2,
+                "name": "identificacion"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_clienteregistro\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"nombre\" varchar(200) NOT NULL, \"identificacion\" varchar(11) NOT NULL UNIQUE, \"tipo_identificacion\" varchar(10) NOT NULL, \"telefono\" varchar(30) NOT NULL, \"direccion\" varchar(500) NOT NULL, \"email\" varchar(254) NOT NULL, \"activo\" bool NOT NULL, \"fecha_registro\" datetime NULL, \"fecha_modificacion\" datetime NULL)"
+      },
+      {
+        "name": "frontend_data_configuracionemisor",
+        "category": "Circuito actual",
+        "description": "Configuración de la empresa emisora en un objeto JSON; la interfaz administra una empresa.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "clave",
+            "type": "varchar(30)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=30, primary_key=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "datos",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField(default=dict)",
+              "on_delete": "",
+              "default_modelo": "dict",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_frontend_data_configuracionemisor_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "clave"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_configuracionemisor\" (\"clave\" varchar(30) NOT NULL PRIMARY KEY, \"datos\" text NOT NULL CHECK ((JSON_VALID(\"datos\") OR \"datos\" IS NULL)))"
+      },
+      {
+        "name": "frontend_data_eventooperacion",
+        "category": "Circuito actual",
+        "description": "Eventos de seguimiento de cada operación de emisión.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "fecha",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now_add=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "evento",
+            "type": "varchar(50)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=50)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "detalle",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "operacion_id",
+            "type": "char(32)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(OperacionEmision, on_delete=models.PROTECT, related_name='eventos')",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "frontend_data_operacionemision",
+            "from": "operacion_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "frontend_data_eventooperacion_operacion_id_8815e236",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 4,
+                "name": "operacion_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_eventooperacion\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"fecha\" datetime NOT NULL, \"evento\" varchar(50) NOT NULL, \"detalle\" text NOT NULL, \"operacion_id\" char(32) NOT NULL REFERENCES \"frontend_data_operacionemision\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "frontend_data_eventoregistro",
+        "category": "Circuito actual",
+        "description": "Bitácora de la aplicación. Usuario y referencias se guardan como valores; no son claves foráneas.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "timestamp",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(db_index=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "usuario",
+            "type": "varchar(150)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=150)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "tipo_usuario",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=100)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "modulo",
+            "type": "varchar(30)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=30, db_index=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "modulo_display",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=100)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "titulo",
+            "type": "varchar(250)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=250)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 7,
+            "name": "descripcion",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 8,
+            "name": "referencia_tipo",
+            "type": "varchar(30)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=30)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 9,
+            "name": "referencia_id",
+            "type": "bigint unsigned",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveBigIntegerField",
+              "definicion": "models.PositiveBigIntegerField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 10,
+            "name": "referencia_codigo",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=100)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 11,
+            "name": "resultado",
+            "type": "varchar(30)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=30, db_index=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 12,
+            "name": "resultado_display",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=100)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 13,
+            "name": "codigo_error",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=100, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 14,
+            "name": "ip",
+            "type": "varchar(45)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=45)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 15,
+            "name": "hash_seguridad",
+            "type": "varchar(200)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=200, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 16,
+            "name": "detalles_tecnicos",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField(default=dict)",
+              "on_delete": "",
+              "default_modelo": "dict",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "frontend_data_eventoregistro_resultado_44754bc9",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 11,
+                "name": "resultado"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "frontend_data_eventoregistro_modulo_0af7b8f9",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 4,
+                "name": "modulo"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "name": "frontend_data_eventoregistro_timestamp_293528e4",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "timestamp"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_eventoregistro\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"timestamp\" datetime NOT NULL, \"usuario\" varchar(150) NOT NULL, \"tipo_usuario\" varchar(100) NOT NULL, \"modulo\" varchar(30) NOT NULL, \"modulo_display\" varchar(100) NOT NULL, \"titulo\" varchar(250) NOT NULL, \"descripcion\" text NOT NULL, \"referencia_tipo\" varchar(30) NOT NULL, \"referencia_id\" bigint unsigned NULL CHECK (\"referencia_id\" >= 0), \"referencia_codigo\" varchar(100) NOT NULL, \"resultado\" varchar(30) NOT NULL, \"resultado_display\" varchar(100) NOT NULL, \"codigo_error\" varchar(100) NOT NULL, \"ip\" varchar(45) NOT NULL, \"hash_seguridad\" varchar(200) NOT NULL, \"detalles_tecnicos\" text NOT NULL CHECK ((JSON_VALID(\"detalles_tecnicos\") OR \"detalles_tecnicos\" IS NULL)))"
+      },
+      {
+        "name": "frontend_data_facturaregistro",
+        "category": "Circuito actual",
+        "description": "Factura persistente e historial. Puede proceder de un borrador; los históricos pueden carecer de él.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "e_ncf",
+            "type": "varchar(19)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=19, unique=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "tipo_ecf",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2, db_index=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "fecha_emision",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(db_index=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "monto_total",
+            "type": "decimal",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DecimalField",
+              "definicion": "models.DecimalField(max_digits=18, decimal_places=2)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "estado",
+            "type": "varchar(15)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=15, db_index=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "track_id",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=100, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 7,
+            "name": "total_conceptos",
+            "type": "integer unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveIntegerField",
+              "definicion": "models.PositiveIntegerField(default=1)",
+              "on_delete": "",
+              "default_modelo": "1",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 8,
+            "name": "huella_seguridad",
+            "type": "varchar(200)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=200, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 9,
+            "name": "lineas",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField(default=list)",
+              "on_delete": "",
+              "default_modelo": "list",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 10,
+            "name": "tipo_ingreso",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2, default='01')",
+              "on_delete": "",
+              "default_modelo": "'01'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 11,
+            "name": "tipo_pago",
+            "type": "varchar(10)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=10, default='contado')",
+              "on_delete": "",
+              "default_modelo": "'contado'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 12,
+            "name": "forma_pago",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2, default='02')",
+              "on_delete": "",
+              "default_modelo": "'02'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 13,
+            "name": "fecha_vencimiento",
+            "type": "date",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateField",
+              "definicion": "models.DateField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 14,
+            "name": "vencimiento_secuencia",
+            "type": "varchar(20)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=20, default='31/12/2026')",
+              "on_delete": "",
+              "default_modelo": "'31/12/2026'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 15,
+            "name": "causal_anulacion",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 16,
+            "name": "acta_anulacion",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=100, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 17,
+            "name": "fecha_anulacion",
+            "type": "varchar(50)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=50, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 18,
+            "name": "borrador_id",
+            "type": "char(32)",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "OneToOneField",
+              "definicion": "models.OneToOneField(BorradorRegistro, null=True, on_delete=models.PROTECT)",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "OneToOneField"
+            }
+          },
+          {
+            "cid": 19,
+            "name": "cliente_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(ClienteRegistro, on_delete=models.PROTECT)",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "frontend_data_clienteregistro",
+            "from": "cliente_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          },
+          {
+            "id": 1,
+            "seq": 0,
+            "table": "frontend_data_borradorregistro",
+            "from": "borrador_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "frontend_data_facturaregistro_cliente_id_541cbace",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 19,
+                "name": "cliente_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "frontend_data_facturaregistro_estado_0383f5f7",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 5,
+                "name": "estado"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "name": "frontend_data_facturaregistro_fecha_emision_f32ec14b",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 3,
+                "name": "fecha_emision"
+              }
+            ]
+          },
+          {
+            "seq": 3,
+            "name": "frontend_data_facturaregistro_tipo_ecf_9926a895",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 2,
+                "name": "tipo_ecf"
+              }
+            ]
+          },
+          {
+            "seq": 4,
+            "name": "sqlite_autoindex_frontend_data_facturaregistro_2",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 18,
+                "name": "borrador_id"
+              }
+            ]
+          },
+          {
+            "seq": 5,
+            "name": "sqlite_autoindex_frontend_data_facturaregistro_1",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "e_ncf"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_facturaregistro\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"e_ncf\" varchar(19) NOT NULL UNIQUE, \"tipo_ecf\" varchar(2) NOT NULL, \"fecha_emision\" datetime NOT NULL, \"monto_total\" decimal NOT NULL, \"estado\" varchar(15) NOT NULL, \"track_id\" varchar(100) NOT NULL, \"total_conceptos\" integer unsigned NOT NULL CHECK (\"total_conceptos\" >= 0), \"huella_seguridad\" varchar(200) NOT NULL, \"lineas\" text NOT NULL CHECK ((JSON_VALID(\"lineas\") OR \"lineas\" IS NULL)), \"tipo_ingreso\" varchar(2) NOT NULL, \"tipo_pago\" varchar(10) NOT NULL, \"forma_pago\" varchar(2) NOT NULL, \"fecha_vencimiento\" date NULL, \"vencimiento_secuencia\" varchar(20) NOT NULL, \"causal_anulacion\" text NOT NULL, \"acta_anulacion\" varchar(100) NOT NULL, \"fecha_anulacion\" varchar(50) NOT NULL, \"borrador_id\" char(32) NULL UNIQUE REFERENCES \"frontend_data_borradorregistro\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"cliente_id\" bigint NOT NULL REFERENCES \"frontend_data_clienteregistro\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "frontend_data_operacionemision",
+        "category": "Circuito actual",
+        "description": "Reserva única de secuencia, instantánea de emisión, XML firmado, huella, reintentos y respuesta de la entidad.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "char(32)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "UUIDField",
+              "definicion": "models.UUIDField(primary_key=True, default=uuid4, editable=False)",
+              "on_delete": "",
+              "default_modelo": "uuid4",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "numero",
+            "type": "bigint unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveBigIntegerField",
+              "definicion": "models.PositiveBigIntegerField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "e_ncf",
+            "type": "varchar(19)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=19, unique=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "estado",
+            "type": "varchar(20)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=20, choices=Estado.choices, default=Estado.PENDIENTE, db_index=True)",
+              "on_delete": "",
+              "default_modelo": "Estado.PENDIENTE",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "creada",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now_add=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "actualizada",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "instantanea",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 7,
+            "name": "xml",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 8,
+            "name": "xml_sha256",
+            "type": "varchar(64)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=64, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 9,
+            "name": "intentos",
+            "type": "integer unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveIntegerField",
+              "definicion": "models.PositiveIntegerField(default=0)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 10,
+            "name": "proximo_intento",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(null=True, blank=True, db_index=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 11,
+            "name": "bloqueo_token",
+            "type": "char(32)",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "UUIDField",
+              "definicion": "models.UUIDField(null=True, editable=False)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 12,
+            "name": "bloqueo_hasta",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(null=True, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 13,
+            "name": "envio_iniciado",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(null=True, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 14,
+            "name": "ultimo_error",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 15,
+            "name": "borrador_id",
+            "type": "char(32)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "OneToOneField",
+              "definicion": "models.OneToOneField(BorradorRegistro, on_delete=models.PROTECT)",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "OneToOneField"
+            }
+          },
+          {
+            "cid": 16,
+            "name": "factura_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "OneToOneField",
+              "definicion": "models.OneToOneField(FacturaRegistro, on_delete=models.PROTECT)",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "OneToOneField"
+            }
+          },
+          {
+            "cid": 17,
+            "name": "secuencia_id",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(SecuenciaLocal, on_delete=models.PROTECT)",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          },
+          {
+            "cid": 18,
+            "name": "resultado_entidad",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField(default=dict)",
+              "on_delete": "",
+              "default_modelo": "dict",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 19,
+            "name": "firma",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField(default=dict)",
+              "on_delete": "",
+              "default_modelo": "dict",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "frontend_data_secuencialocal",
+            "from": "secuencia_id",
+            "to": "tipo_ecf",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          },
+          {
+            "id": 1,
+            "seq": 0,
+            "table": "frontend_data_facturaregistro",
+            "from": "factura_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          },
+          {
+            "id": 2,
+            "seq": 0,
+            "table": "frontend_data_borradorregistro",
+            "from": "borrador_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "frontend_data_operacionemision_secuencia_id_e1bc4153",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 17,
+                "name": "secuencia_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "frontend_data_operacionemision_proximo_intento_d59d6a35",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 10,
+                "name": "proximo_intento"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "name": "frontend_data_operacionemision_estado_ea9a82b2",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 3,
+                "name": "estado"
+              }
+            ]
+          },
+          {
+            "seq": 3,
+            "name": "sqlite_autoindex_frontend_data_operacionemision_5",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 17,
+                "name": "secuencia_id"
+              },
+              {
+                "seqno": 1,
+                "cid": 1,
+                "name": "numero"
+              }
+            ]
+          },
+          {
+            "seq": 4,
+            "name": "sqlite_autoindex_frontend_data_operacionemision_4",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 16,
+                "name": "factura_id"
+              }
+            ]
+          },
+          {
+            "seq": 5,
+            "name": "sqlite_autoindex_frontend_data_operacionemision_3",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 15,
+                "name": "borrador_id"
+              }
+            ]
+          },
+          {
+            "seq": 6,
+            "name": "sqlite_autoindex_frontend_data_operacionemision_2",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 2,
+                "name": "e_ncf"
+              }
+            ]
+          },
+          {
+            "seq": 7,
+            "name": "sqlite_autoindex_frontend_data_operacionemision_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_operacionemision\" (\"id\" char(32) NOT NULL PRIMARY KEY, \"numero\" bigint unsigned NOT NULL CHECK (\"numero\" >= 0), \"e_ncf\" varchar(19) NOT NULL UNIQUE, \"estado\" varchar(20) NOT NULL, \"creada\" datetime NOT NULL, \"actualizada\" datetime NOT NULL, \"instantanea\" text NOT NULL CHECK ((JSON_VALID(\"instantanea\") OR \"instantanea\" IS NULL)), \"xml\" text NOT NULL, \"xml_sha256\" varchar(64) NOT NULL, \"intentos\" integer unsigned NOT NULL CHECK (\"intentos\" >= 0), \"proximo_intento\" datetime NULL, \"bloqueo_token\" char(32) NULL, \"bloqueo_hasta\" datetime NULL, \"envio_iniciado\" datetime NULL, \"ultimo_error\" text NOT NULL, \"borrador_id\" char(32) NOT NULL UNIQUE REFERENCES \"frontend_data_borradorregistro\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"factura_id\" bigint NOT NULL UNIQUE REFERENCES \"frontend_data_facturaregistro\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"secuencia_id\" varchar(2) NOT NULL REFERENCES \"frontend_data_secuencialocal\" (\"tipo_ecf\") DEFERRABLE INITIALLY DEFERRED, \"resultado_entidad\" text NOT NULL CHECK ((JSON_VALID(\"resultado_entidad\") OR \"resultado_entidad\" IS NULL)), \"firma\" text NOT NULL CHECK ((JSON_VALID(\"firma\") OR \"firma\" IS NULL)), CONSTRAINT \"reserva_unica_por_tipo\" UNIQUE (\"secuencia_id\", \"numero\"))"
+      },
+      {
+        "name": "frontend_data_secuencialocal",
+        "category": "Circuito actual",
+        "description": "Contador por tipo E31/E32, límite, vigencia y activación. No representa autorización oficial.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "tipo_ecf",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2, primary_key=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "siguiente",
+            "type": "bigint unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveBigIntegerField",
+              "definicion": "models.PositiveBigIntegerField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "limite",
+            "type": "bigint unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveBigIntegerField",
+              "definicion": "models.PositiveBigIntegerField(default=9999999999)",
+              "on_delete": "",
+              "default_modelo": "9999999999",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "activa",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=True)",
+              "on_delete": "",
+              "default_modelo": "True",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "vencimiento",
+            "type": "date",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateField",
+              "definicion": "models.DateField(null=True, blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_frontend_data_secuencialocal_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "tipo_ecf"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"frontend_data_secuencialocal\" (\"tipo_ecf\" varchar(2) NOT NULL PRIMARY KEY, \"siguiente\" bigint unsigned NOT NULL CHECK (\"siguiente\" >= 0), \"limite\" bigint unsigned NOT NULL CHECK (\"limite\" >= 0), \"activa\" bool NOT NULL, \"vencimiento\" date NULL, CONSTRAINT \"secuencia_positiva\" CHECK (\"siguiente\" >= 1))"
+      },
+      {
+        "name": "usuarios_intentoacceso",
+        "category": "Acceso y usuarios",
+        "description": "Control de fallos de autenticación por clave.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "clave",
+            "type": "varchar(64)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=64, primary_key=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "fallos",
+            "type": "integer unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveIntegerField",
+              "definicion": "models.PositiveIntegerField(default=0)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "inicio",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_usuarios_intentoacceso_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "clave"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"usuarios_intentoacceso\" (\"clave\" varchar(64) NOT NULL PRIMARY KEY, \"fallos\" integer unsigned NOT NULL CHECK (\"fallos\" >= 0), \"inicio\" datetime NOT NULL)"
+      },
+      {
+        "name": "usuarios_usuario",
+        "category": "Acceso y usuarios",
+        "description": "Cuenta Django con campos heredados de AbstractUser, rol y versión de sesión para revocar accesos.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "password",
+            "type": "varchar(128)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "last_login",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 3,
+            "name": "is_superuser",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 4,
+            "name": "username",
+            "type": "varchar(150)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 5,
+            "name": "first_name",
+            "type": "varchar(150)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 6,
+            "name": "last_name",
+            "type": "varchar(150)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 7,
+            "name": "email",
+            "type": "varchar(254)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 8,
+            "name": "is_staff",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 9,
+            "name": "is_active",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 10,
+            "name": "date_joined",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 11,
+            "name": "rol",
+            "type": "varchar(10)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=10, choices=Rol.choices, default=Rol.EMISOR)",
+              "on_delete": "",
+              "default_modelo": "Rol.EMISOR",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 12,
+            "name": "session_version",
+            "type": "integer unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveIntegerField",
+              "definicion": "models.PositiveIntegerField(default=0, editable=False)",
+              "on_delete": "",
+              "default_modelo": "0",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_usuarios_usuario_1",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 4,
+                "name": "username"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"usuarios_usuario\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"password\" varchar(128) NOT NULL, \"last_login\" datetime NULL, \"is_superuser\" bool NOT NULL, \"username\" varchar(150) NOT NULL UNIQUE, \"first_name\" varchar(150) NOT NULL, \"last_name\" varchar(150) NOT NULL, \"email\" varchar(254) NOT NULL, \"is_staff\" bool NOT NULL, \"is_active\" bool NOT NULL, \"date_joined\" datetime NOT NULL, \"rol\" varchar(10) NOT NULL, \"session_version\" integer unsigned NOT NULL CHECK (\"session_version\" >= 0))"
+      },
+      {
+        "name": "usuarios_usuario_groups",
+        "category": "Infraestructura Django",
+        "description": "Relación muchos a muchos entre usuarios y grupos de Django.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "usuario_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "group_id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "auth_group",
+            "from": "group_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          },
+          {
+            "id": 1,
+            "seq": 0,
+            "table": "usuarios_usuario",
+            "from": "usuario_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "usuarios_usuario_groups_group_id_e77f6dcf",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 2,
+                "name": "group_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "usuarios_usuario_groups_usuario_id_7a34077f",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "usuario_id"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "name": "usuarios_usuario_groups_usuario_id_group_id_4ed5b09e_uniq",
+            "unique": 1,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "usuario_id"
+              },
+              {
+                "seqno": 1,
+                "cid": 2,
+                "name": "group_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"usuarios_usuario_groups\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"usuario_id\" bigint NOT NULL REFERENCES \"usuarios_usuario\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"group_id\" integer NOT NULL REFERENCES \"auth_group\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "usuarios_usuario_user_permissions",
+        "category": "Infraestructura Django",
+        "description": "Permisos individuales asignados a usuarios.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "usuario_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "permission_id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "auth_permission",
+            "from": "permission_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          },
+          {
+            "id": 1,
+            "seq": 0,
+            "table": "usuarios_usuario",
+            "from": "usuario_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "usuarios_usuario_user_permissions_permission_id_4e5c0f2f",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 2,
+                "name": "permission_id"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "usuarios_usuario_user_permissions_usuario_id_60aeea80",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "usuario_id"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "name": "usuarios_usuario_user_permissions_usuario_id_permission_id_217cadcd_uniq",
+            "unique": 1,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "usuario_id"
+              },
+              {
+                "seqno": 1,
+                "cid": 2,
+                "name": "permission_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"usuarios_usuario_user_permissions\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"usuario_id\" bigint NOT NULL REFERENCES \"usuarios_usuario\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"permission_id\" integer NOT NULL REFERENCES \"auth_permission\" (\"id\") DEFERRABLE INITIALLY DEFERRED)"
+      }
+    ]
+  },
+  {
+    "name": "entidad.sqlite3",
+    "tables": [
+      {
+        "name": "dgii_mock_administradorentidad",
+        "category": "Entidad local",
+        "description": "Administrador independiente del panel de la entidad local, con contraseña en hash.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "clave",
+            "type": "varchar(20)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=20, primary_key=True, default='principal')",
+              "on_delete": "",
+              "default_modelo": "'principal'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "usuario",
+            "type": "varchar(150)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=150, unique=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "password",
+            "type": "varchar(256)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=256)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_dgii_mock_administradorentidad_2",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "usuario"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "sqlite_autoindex_dgii_mock_administradorentidad_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "clave"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_administradorentidad\" (\"clave\" varchar(20) NOT NULL PRIMARY KEY, \"usuario\" varchar(150) NOT NULL UNIQUE, \"password\" varchar(256) NOT NULL)"
+      },
+      {
+        "name": "dgii_mock_auditoriaentidad",
+        "category": "Entidad local",
+        "description": "Auditoría del panel y servicio local; puede referirse a una recepción.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "fecha",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now_add=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "actor",
+            "type": "varchar(150)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=150)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "accion",
+            "type": "varchar(100)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=100)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "detalle",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField(blank=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "recepcion_id",
+            "type": "char(32)",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(RecepcionLocal, null=True, on_delete=models.PROTECT)",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "dgii_mock_recepcionlocal",
+            "from": "recepcion_id",
+            "to": "track_id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "dgii_mock_auditoriaentidad_recepcion_id_fabd5dc4",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 5,
+                "name": "recepcion_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_auditoriaentidad\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"fecha\" datetime NOT NULL, \"actor\" varchar(150) NOT NULL, \"accion\" varchar(100) NOT NULL, \"detalle\" text NOT NULL, \"recepcion_id\" char(32) NULL REFERENCES \"dgii_mock_recepcionlocal\" (\"track_id\") DEFERRABLE INITIALLY DEFERRED)"
+      },
+      {
+        "name": "dgii_mock_configuracionentidad",
+        "category": "Entidad local",
+        "description": "Procesamiento automático, escenario de pruebas, demora y RNC autorizado.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "clave",
+            "type": "varchar(20)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=20, primary_key=True, default='principal')",
+              "on_delete": "",
+              "default_modelo": "'principal'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "automatico",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=True)",
+              "on_delete": "",
+              "default_modelo": "True",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "escenario",
+            "type": "varchar(30)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=30, default='normal', choices=[\n        ('normal', 'Normal'), ('indisponible', 'Servicio no disponible'),\n        ('respuesta_perdida', 'Recepción guardada, respuesta perdida'), ('demora', 'Procesamiento demorado')])",
+              "on_delete": "",
+              "default_modelo": "'normal'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "demora_segundos",
+            "type": "integer unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveIntegerField",
+              "definicion": "models.PositiveIntegerField(default=10)",
+              "on_delete": "",
+              "default_modelo": "10",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "rnc_autorizado",
+            "type": "varchar(11)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=11)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "semilla_cargada",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=False)",
+              "on_delete": "",
+              "default_modelo": "False",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_dgii_mock_configuracionentidad_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "clave"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_configuracionentidad\" (\"clave\" varchar(20) NOT NULL PRIMARY KEY, \"automatico\" bool NOT NULL, \"escenario\" varchar(30) NOT NULL, \"demora_segundos\" integer unsigned NOT NULL CHECK (\"demora_segundos\" >= 0), \"rnc_autorizado\" varchar(11) NOT NULL, \"semilla_cargada\" bool NOT NULL)"
+      },
+      {
+        "name": "dgii_mock_contribuyentelocal",
+        "category": "Entidad local",
+        "description": "Padrón independiente de contribuyentes del entorno local.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "identificacion",
+            "type": "varchar(11)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=11, unique=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "nombre",
+            "type": "varchar(150)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=150)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "activo",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=True)",
+              "on_delete": "",
+              "default_modelo": "True",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "emisor",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=False)",
+              "on_delete": "",
+              "default_modelo": "False",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "receptor_credito",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=True)",
+              "on_delete": "",
+              "default_modelo": "True",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_dgii_mock_contribuyentelocal_1",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "identificacion"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_contribuyentelocal\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"identificacion\" varchar(11) NOT NULL UNIQUE, \"nombre\" varchar(150) NOT NULL, \"activo\" bool NOT NULL, \"emisor\" bool NOT NULL, \"receptor_credito\" bool NOT NULL)"
+      },
+      {
+        "name": "dgii_mock_intentoaccesoentidad",
+        "category": "Entidad local",
+        "description": "Registro de intentos de acceso al panel de la entidad por IP y fecha.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "ip",
+            "type": "varchar(45)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=45, db_index=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "fecha",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now_add=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "dgii_mock_intentoaccesoentidad_ip_78e608fe",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "ip"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_intentoaccesoentidad\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"ip\" varchar(45) NOT NULL, \"fecha\" datetime NOT NULL)"
+      },
+      {
+        "name": "dgii_mock_rangolocal",
+        "category": "Entidad local",
+        "description": "Rangos locales por emisor y tipo, con límites, vencimiento y activación.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "tipo",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2, choices=[('31', 'E31'), ('32', 'E32')])",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "desde",
+            "type": "bigint unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveBigIntegerField",
+              "definicion": "models.PositiveBigIntegerField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "hasta",
+            "type": "bigint unsigned",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "PositiveBigIntegerField",
+              "definicion": "models.PositiveBigIntegerField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "vencimiento",
+            "type": "date",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateField",
+              "definicion": "models.DateField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "activo",
+            "type": "bool",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "BooleanField",
+              "definicion": "models.BooleanField(default=True)",
+              "on_delete": "",
+              "default_modelo": "True",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "emisor_id",
+            "type": "bigint",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "ForeignKey",
+              "definicion": "models.ForeignKey(ContribuyenteLocal, on_delete=models.PROTECT)",
+              "on_delete": "models.PROTECT",
+              "default_modelo": "",
+              "relacion": "ForeignKey"
+            }
+          }
+        ],
+        "foreign_keys": [
+          {
+            "id": 0,
+            "seq": 0,
+            "table": "dgii_mock_contribuyentelocal",
+            "from": "emisor_id",
+            "to": "id",
+            "on_update": "NO ACTION",
+            "on_delete": "NO ACTION",
+            "match": "NONE"
+          }
+        ],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "dgii_mock_rangolocal_emisor_id_18b77349",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 6,
+                "name": "emisor_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_rangolocal\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"tipo\" varchar(2) NOT NULL, \"desde\" bigint unsigned NOT NULL CHECK (\"desde\" >= 0), \"hasta\" bigint unsigned NOT NULL CHECK (\"hasta\" >= 0), \"vencimiento\" date NOT NULL, \"activo\" bool NOT NULL, \"emisor_id\" bigint NOT NULL REFERENCES \"dgii_mock_contribuyentelocal\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"rango_local_valido\" CHECK ((\"desde\" >= 1 AND \"hasta\" >= (\"desde\"))))"
+      },
+      {
+        "name": "dgii_mock_recepcionlocal",
+        "category": "Entidad local",
+        "description": "Recepción con TrackId UUID, XML, huella y comprobaciones. Emisor y e-NCF forman una clave única.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "track_id",
+            "type": "char(32)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {
+              "tipo": "UUIDField",
+              "definicion": "models.UUIDField(primary_key=True, default=uuid4, editable=False)",
+              "on_delete": "",
+              "default_modelo": "uuid4",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 1,
+            "name": "emisor",
+            "type": "varchar(11)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=11)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 2,
+            "name": "encf",
+            "type": "varchar(13)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=13)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 3,
+            "name": "tipo",
+            "type": "varchar(2)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=2)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 4,
+            "name": "xml",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "TextField",
+              "definicion": "models.TextField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 5,
+            "name": "sha256",
+            "type": "varchar(64)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=64)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 6,
+            "name": "estado",
+            "type": "varchar(30)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "CharField",
+              "definicion": "models.CharField(max_length=30, default='recibido', db_index=True)",
+              "on_delete": "",
+              "default_modelo": "'recibido'",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 7,
+            "name": "recibida",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(auto_now_add=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 8,
+            "name": "procesar_desde",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField()",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 9,
+            "name": "procesada",
+            "type": "datetime",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "DateTimeField",
+              "definicion": "models.DateTimeField(null=True)",
+              "on_delete": "",
+              "default_modelo": "",
+              "relacion": ""
+            }
+          },
+          {
+            "cid": 10,
+            "name": "comprobaciones",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {
+              "tipo": "JSONField",
+              "definicion": "models.JSONField(default=list)",
+              "on_delete": "",
+              "default_modelo": "list",
+              "relacion": ""
+            }
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "dgii_mock_recepcionlocal_estado_52097864",
+            "unique": 0,
+            "origin": "c",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 6,
+                "name": "estado"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "name": "sqlite_autoindex_dgii_mock_recepcionlocal_2",
+            "unique": 1,
+            "origin": "u",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 1,
+                "name": "emisor"
+              },
+              {
+                "seqno": 1,
+                "cid": 2,
+                "name": "encf"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "name": "sqlite_autoindex_dgii_mock_recepcionlocal_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0,
+            "columns": [
+              {
+                "seqno": 0,
+                "cid": 0,
+                "name": "track_id"
+              }
+            ]
+          }
+        ],
+        "ddl": "CREATE TABLE \"dgii_mock_recepcionlocal\" (\"track_id\" char(32) NOT NULL PRIMARY KEY, \"emisor\" varchar(11) NOT NULL, \"encf\" varchar(13) NOT NULL, \"tipo\" varchar(2) NOT NULL, \"xml\" text NOT NULL, \"sha256\" varchar(64) NOT NULL, \"estado\" varchar(30) NOT NULL, \"recibida\" datetime NOT NULL, \"procesar_desde\" datetime NOT NULL, \"procesada\" datetime NULL, \"comprobaciones\" text NOT NULL CHECK ((JSON_VALID(\"comprobaciones\") OR \"comprobaciones\" IS NULL)), CONSTRAINT \"recepcion_local_unica\" UNIQUE (\"emisor\", \"encf\"))"
+      },
+      {
+        "name": "django_migrations",
+        "category": "Infraestructura Django",
+        "description": "Registro técnico de migraciones aplicadas en esta base.",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1,
+            "modelo": {}
+          },
+          {
+            "cid": 1,
+            "name": "app",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 2,
+            "name": "name",
+            "type": "varchar(255)",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          },
+          {
+            "cid": 3,
+            "name": "applied",
+            "type": "datetime",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0,
+            "modelo": {}
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [],
+        "ddl": "CREATE TABLE \"django_migrations\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"app\" varchar(255) NOT NULL, \"name\" varchar(255) NOT NULL, \"applied\" datetime NOT NULL)"
+      }
+    ]
+  }
+]

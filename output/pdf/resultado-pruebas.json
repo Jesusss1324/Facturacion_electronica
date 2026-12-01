@@ -1,0 +1,36 @@
+{
+  "fecha_local": "17/11/2026",
+  "pruebas": 337,
+  "segundos": 347.307,
+  "resultado": "OK",
+  "log_sha256": "b0e9361304990ac8529c61c1e1fd7268964399e01a063e7b9ba178beefa78b4e",
+  "estado_instalacion": {
+    "clientes": 0,
+    "facturas": 0,
+    "borradores": 0,
+    "recepciones_mock": 0,
+    "usuarios": 0,
+    "administradores_mock": 0,
+    "emisor_configurado": false,
+    "firma_instalada": false,
+    "secuencias": {
+      "31": {
+        "siguiente": 1,
+        "activa": false
+      },
+      "32": {
+        "siguiente": 1,
+        "activa": false
+      }
+    },
+    "bases_sha256": {
+      "default": "85b766efa7244ceb09da6916d74b6a2fd3d4da72914fe71c891036fa9b2d0806",
+      "entidad": "f69270e5b5b40302eec808d82abb7dad237d030e478a251d92d257bf816e0163"
+    }
+  },
+  "bases_habituales_sin_cambios": true,
+  "escenarios_http": 11,
+  "tareas_trazables": 20,
+  "tareas_completadas": 19,
+  "configuracion": "check sin incidencias; sin migraciones pendientes"
+}

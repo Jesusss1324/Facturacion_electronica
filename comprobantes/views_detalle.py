@@ -1,4 +1,3 @@
-from frontend_data.configuration import get_emisor_info
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -9,6 +8,8 @@ from django.views import View
 
 from frontend_data import get_repository
 from .revision import monto_en_letras
+from .presentation import datos_comprobante, seguimiento
+from .qr_document import datos_qr
 
 
 
@@ -21,40 +22,28 @@ class DetalleFacturaView(LoginRequiredMixin, View):
         repository = get_repository()
         try:
             factura = repository.get_factura(pk)
-            cliente = repository.get_cliente(factura.cliente_id)
+            factura, cliente, emisor, operacion = datos_comprobante(repository, factura)
         except KeyError as error:
             raise Http404('Factura o cliente no encontrado.') from error
 
-        operacion = repository.get_operacion_factura(factura.id)
-        # Estado del comprobante (permite preview mediante simular_estado o estado)
-        simular = None if operacion else (request.GET.get('simular_estado') or request.GET.get('estado'))
-        if simular in {'aprobado', 'rechazado', 'anulado'}:
-            estado = simular
-        else:
-            estado = factura.estado
+        # El estado mostrado corresponde siempre al registro guardado.
+        estado = factura.estado
 
         # Formato de fecha
         fecha_emision = factura.fecha_emision
         if hasattr(fecha_emision, 'astimezone'):
             fecha_display = fecha_emision.astimezone(ZoneInfo('America/Santo_Domingo')).strftime('%d/%m/%Y - %H:%M')
-            fecha_solo_dia = fecha_emision.astimezone(ZoneInfo('America/Santo_Domingo')).strftime('%d/%m/%Y')
         elif hasattr(fecha_emision, 'strftime'):
             fecha_display = fecha_emision.strftime('%d/%m/%Y - %H:%M')
-            fecha_solo_dia = fecha_emision.strftime('%d/%m/%Y')
         else:
             fecha_display = str(fecha_emision)
-            fecha_solo_dia = str(fecha_emision).split(' ')[0]
 
         # Datos de anulación o rechazo
-        acta_anulacion = factura.acta_anulacion or f'ANU-2026-{1000 + factura.id:04d}'
-        fecha_anulacion = factura.fecha_anulacion or fecha_solo_dia
-        causal_anulacion = factura.causal_anulacion or '02 - Modificación de plazo de pago acordado.'
-        regla_error = 'RN-008' if factura.id % 2 == 0 else 'RN-032'
-        motivo_error = (
-            f'El RNC receptor ({cliente.identificacion_display}) no se encuentra en estado Activo en el padrón DGII al momento de la firma.'
-            if regla_error == 'RN-008' else
-            'Inconsistencia en Cálculo de ITBIS: El valor declarado en los montos de impuestos no coincide con la alícuota legal del 18% para ítems gravados.'
-        )
+        acta_anulacion = factura.acta_anulacion
+        fecha_anulacion = factura.fecha_anulacion
+        causal_anulacion = factura.causal_anulacion
+        comprobaciones = operacion.resultado_entidad.get('comprobaciones', []) if operacion else []
+        errores_entidad = [c for c in comprobaciones if c.get('estado') == 'error']
 
         # Construcción de ítems y liquidación
         total = factura.monto_total
@@ -68,9 +57,9 @@ class DetalleFacturaView(LoginRequiredMixin, View):
             itbis_total = Decimal('0.00')
 
             for idx, linea in enumerate(factura.lineas, start=1):
-                bruto = (linea.cantidad * linea.precio).quantize(Decimal('0.01'))
-                base = bruto - linea.descuento
-                itbis_liq = (base * Decimal('0.18')).quantize(Decimal('0.01'))
+                bruto = linea.bruto
+                base = linea.base
+                itbis_liq = linea.itbis
                 neto = base + itbis_liq
 
                 subtotal_bruto += bruto
@@ -105,8 +94,8 @@ class DetalleFacturaView(LoginRequiredMixin, View):
             items = [
                 {
                     'numero': '01',
-                    'concepto': 'Servicios Profesionales Especializados en Tecnología',
-                    'descripcion': 'Honorarios profesionales y consultoría en infraestructura digital',
+                    'concepto': 'Desglose ilustrativo del importe histórico',
+                    'descripcion': 'Sin conceptos originales guardados. No acredita bienes o servicios facturados.',
                     'unidad_display': 'Glb',
                     'tipo_unidad': '(Servicio)',
                     'cantidad': Decimal('1.00'),
@@ -126,7 +115,11 @@ class DetalleFacturaView(LoginRequiredMixin, View):
         context = {
             'factura': factura,
             'cliente': cliente,
-            'emisor': get_emisor_info(),
+            'emisor': emisor,
+            'operacion': operacion,
+            'qr': datos_qr(operacion),
+            'track_id': seguimiento(factura, operacion),
+            'estado_display': operacion.get_estado_display() if operacion else estado.capitalize() + ' (demostración)',
             'estado': estado,
             'es_aprobado': estado == 'aprobado',
             'es_rechazado': estado == 'rechazado',
@@ -141,8 +134,8 @@ class DetalleFacturaView(LoginRequiredMixin, View):
             'monto_exento': Decimal('0.00'),
             'monto_total': monto_total_calc,
             'cantidad_en_letras': cantidad_en_letras,
-            'regla_error': regla_error,
-            'motivo_error': motivo_error,
+            'errores_entidad': errores_entidad,
+            'ultimo_error': operacion.ultimo_error if operacion else '',
             'acta_anulacion': acta_anulacion,
             'fecha_anulacion': fecha_anulacion,
             'causal_anulacion': causal_anulacion,

@@ -7,8 +7,8 @@ from django.db import connections
 from .emission import procesar_pendientes
 
 
-def ejecutar():
-    while True:
+def ejecutar(stop_event=None):
+    while stop_event is None or not stop_event.is_set():
         try:
             procesar_pendientes()
             from .entity_client import integrar_pendientes
@@ -17,4 +17,7 @@ def ejecutar():
             logging.getLogger(__name__).exception('No se pudo recuperar la cola de emisiones')
         finally:
             connections.close_all()
-        time.sleep(2)
+        if stop_event is None:
+            time.sleep(2)
+        else:
+            stop_event.wait(2)

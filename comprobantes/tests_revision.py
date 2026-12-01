@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
@@ -16,11 +17,10 @@ from .totales import huella_borrador
 
 @override_settings(
     DEBUG=True,
-    FRONTEND_AUTH_ENABLED=True,
-    SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies',
+    SESSION_ENGINE='django.contrib.sessions.backends.db',
 )
 @override_settings(FRONTEND_DATA_BACKEND="memory")
-class RevisionFacturaTests(SimpleTestCase):
+class RevisionFacturaTests(AuthenticatedTestCase):
     def setUp(self):
         source = get_repository()
         self.repo = FrontendRepository(source.list_clientes(), source.list_facturas())

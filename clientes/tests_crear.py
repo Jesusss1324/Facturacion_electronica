@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
@@ -7,9 +8,9 @@ from frontend_data import get_repository
 from frontend_data.repository import FrontendRepository
 
 
-@override_settings(DEBUG=True, FRONTEND_AUTH_ENABLED=True, SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies')
+@override_settings(DEBUG=True, SESSION_ENGINE='django.contrib.sessions.backends.db')
 @override_settings(FRONTEND_DATA_BACKEND="memory")
-class CrearClienteTests(SimpleTestCase):
+class CrearClienteTests(AuthenticatedTestCase):
     def setUp(self):
         original = get_repository()
         self.repository = FrontendRepository(original.list_clientes(), original.list_facturas())

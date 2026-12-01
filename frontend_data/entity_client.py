@@ -1,5 +1,6 @@
 """Entrega/consulta duradera por HTTP. No mantiene transacciones durante la red."""
 from datetime import timedelta
+from hashlib import sha256
 from uuid import UUID, uuid4
 from django.conf import settings
 from django.db import transaction
@@ -15,6 +16,13 @@ def reclamar_entrega(op_id):
     if op.estado not in ('preparada', 'consultar', 'recibido') or (op.proximo_intento and op.proximo_intento > timezone.now()):
         return None
     enviar = op.estado == 'preparada' and not op.envio_iniciado
+    if enviar and (not op.firma or not op.xml or sha256(op.xml.encode('utf-8')).hexdigest() != op.xml_sha256):
+        op.estado = 'conflicto'
+        op.ultimo_error = 'Documento guardado sin firma o con huella inconsistente. No se envía ni se reemplaza automáticamente.'
+        op.proximo_intento = None
+        op.save()
+        evento(op, 'entrega_detenida', op.ultimo_error)
+        return None
     op.estado = 'enviando' if enviar else 'consultando'
     if enviar:
         op.envio_iniciado = timezone.now()  # Se confirma ANTES de abrir la conexión.
@@ -44,13 +52,13 @@ def finalizar(op_id, token, enviando, status=None, data=None, error=''):
         try:
             UUID(data['trackId'])
             if (data['eNCF'] != op.e_ncf or data['rnc'] != op.instantanea['emisor']['rnc_raw'] or data['sha256'] != op.xml_sha256
-                or data['estado'] not in ('recibido', 'rechazado', 'validado_sin_firma')):
+                or data['estado'] not in ('recibido', 'rechazado', 'validado_sin_firma', 'validado_con_firma')):
                 raise ValueError('Respuesta de la entidad no corresponde al documento reservado.')
             op.resultado_entidad = data
             op.estado = data['estado']
             op.ultimo_error = ''
             op.factura.track_id = data['trackId']
-            op.factura.estado = {'recibido': 'enviado', 'rechazado': 'rechazado', 'validado_sin_firma': 'validado'}[op.estado]
+            op.factura.estado = {'recibido': 'enviado', 'rechazado': 'rechazado', 'validado_sin_firma': 'validado', 'validado_con_firma': 'firmado_local'}[op.estado]
             op.factura.save(update_fields=['track_id', 'estado'])
             if op.estado != 'recibido':
                 op.proximo_intento = None

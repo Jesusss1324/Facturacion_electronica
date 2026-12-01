@@ -6,7 +6,7 @@
     {% if screen.parent_url_name %}
     <li><a href="{% url screen.parent_url_name %}">{{ screen.parent_label }}</a></li>
     {% elif active_section == 'emision' %}
-    <li><a href="{% url 'comprobantes:nueva' %}">Nueva factura</a></li>
+    <li>{% if puede_emitir %}<a href="{% url 'comprobantes:nueva' %}">Nueva factura</a>{% endif %}</li>
     {% endif %}
     <li aria-current="page">{{ screen.title }}</li>
   </ol>

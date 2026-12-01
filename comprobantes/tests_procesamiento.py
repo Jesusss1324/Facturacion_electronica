@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
@@ -14,11 +15,10 @@ from .totales import huella_borrador
 
 @override_settings(
     DEBUG=True,
-    FRONTEND_AUTH_ENABLED=True,
-    SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies',
+    SESSION_ENGINE='django.contrib.sessions.backends.db',
 )
 @override_settings(FRONTEND_DATA_BACKEND="memory")
-class ProcesamientoFacturaTests(SimpleTestCase):
+class ProcesamientoFacturaTests(AuthenticatedTestCase):
     def setUp(self):
         source = get_repository()
         self.repo = FrontendRepository(source.list_clientes(), source.list_facturas())
@@ -70,41 +70,16 @@ class ProcesamientoFacturaTests(SimpleTestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_get_procesamiento_renders_pipeline_and_summary(self):
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-
-        # Encabezado y fases del pipeline
-        self.assertContains(response, 'El comprobante se está procesando de manera segura')
-        self.assertContains(response, 'Preparar')
-        self.assertContains(response, 'XML e-CF')
-        self.assertContains(response, 'Validación')
-        self.assertContains(response, 'Firma')
-        self.assertContains(response, 'Envío')
-        self.assertContains(response, 'Acuse')
-
-        # Tarjeta de contexto del comprobante
-        self.assertContains(response, self.factura.e_ncf)
-        self.assertContains(response, self.cliente.nombre)
-        self.assertContains(response, 'MONTO A LIQUIDAR')
-        self.assertContains(response, '5,900.00')  # 5000 * 1.18 = 5900.00
+        self.assertRedirects(self.client.get(self.url), reverse('comprobantes:resultado', kwargs={'pk': self.factura.id}), fetch_redirect_response=False)
 
     def test_get_procesamiento_completed_state(self):
-        response = self.client.get(f'{self.url}?estado=completado')
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '¡Comprobante Timbrado y Aceptado!')
-        self.assertContains(response, self.factura.track_id_display)
-        self.assertContains(response, reverse('comprobantes:resultado', kwargs={'pk': self.factura.id}))
+        self.assertRedirects(self.client.get(self.url + '?estado=completado'), reverse('comprobantes:resultado', kwargs={'pk': self.factura.id}), fetch_redirect_response=False)
 
     def test_get_procesamiento_validation_error_state(self):
-        response = self.client.get(f'{self.url}?simular_error=validacion')
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Detenido: Inconsistencia detectada en validación fiscal (Regla RN-032)')
+        self.assertRedirects(self.client.get(self.url + '?simular_error=validacion'), reverse('comprobantes:resultado', kwargs={'pk': self.factura.id}), fetch_redirect_response=False)
 
     def test_get_procesamiento_timeout_error_state(self):
-        response = self.client.get(f'{self.url}?simular_error=timeout')
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'El servicio tardó más de lo esperado en responder')
-        self.assertContains(response, 'Reintentar transmisión')
+        self.assertRedirects(self.client.get(self.url + '?simular_error=timeout'), reverse('comprobantes:resultado', kwargs={'pk': self.factura.id}), fetch_redirect_response=False)
 
     def test_post_not_allowed_on_procesamiento(self):
         response = self.client.post(self.url)
@@ -113,11 +88,10 @@ class ProcesamientoFacturaTests(SimpleTestCase):
 
 @override_settings(
     DEBUG=True,
-    FRONTEND_AUTH_ENABLED=True,
-    SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies',
+    SESSION_ENGINE='django.contrib.sessions.backends.db',
 )
 @override_settings(FRONTEND_DATA_BACKEND="memory")
-class EmitirComprobanteTests(SimpleTestCase):
+class EmitirComprobanteTests(AuthenticatedTestCase):
     def test_emitted_draft_pages_redirect_to_existing_invoice(self):
         from contextlib import ExitStack
         factura = self.repo.emitir_factura(self.borrador.id, self.huella)
@@ -219,4 +193,4 @@ class EmitirComprobanteTests(SimpleTestCase):
         factura_emitida = [f for f in facturas if f.monto_total == Decimal('23600.00')][0]
         self.assertEqual(factura_emitida.estado, 'aprobado')
         self.assertTrue(factura_emitida.e_ncf.startswith('E31'))
-        self.assertTrue(factura_emitida.track_id_display.startswith('DGII-REC-'))
+        self.assertEqual(factura_emitida.track_id_display, 'Sin seguimiento registrado')

@@ -1,0 +1,12 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/administracion.css' %}">{% endblock %}
+{% block page_title %}Usuarios y permisos{% endblock %}
+{% block content %}
+<section class="card admin-card">
+<p>Administrador: usuarios, configuración y auditoría. Emisor: clientes y emisión. Consulta: lectura y descarga de documentos de esta empresa.</p>
+<a class="btn btn-primary" href="{% url 'usuarios:crear' %}">Crear usuario</a>
+<div class="table-responsive"><table class="data-table"><thead><tr><th>Usuario</th><th>Nombre</th><th>Perfil</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+{% for cuenta in cuentas %}<tr><td>{{ cuenta.username }}</td><td>{{ cuenta.get_full_name }}</td><td>{{ cuenta.get_rol_display }}</td><td>{{ cuenta.is_active|yesno:'Activo,Inactivo' }}</td><td>{% if not cuenta.is_superuser and not cuenta.is_staff or user.is_superuser %}<a href="{% url 'usuarios:editar' cuenta.pk %}">Editar</a>{% else %}Administración Django{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

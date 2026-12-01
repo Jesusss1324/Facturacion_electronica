@@ -1,7 +1,6 @@
 from frontend_data.configuration import get_emisor_info
 import csv
 from datetime import datetime
-from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -12,12 +11,12 @@ from django.views import View
 
 from frontend_data import get_repository
 from frontend_data.entities import ResumenFactura
+from .presentation import datos_instantanea
 
 
 
 def obtener_items_resumen(factura):
     """Retorna lista simplificada de ítems para el expediente lateral."""
-    total = factura.monto_total
     if factura.lineas:
         items = []
         for idx, linea in enumerate(factura.lineas, start=1):
@@ -31,21 +30,11 @@ def obtener_items_resumen(factura):
         subtotal = sum(l.base for l in factura.lineas)
         return items, subtotal
     else:
-        base = (total / Decimal('1.18')).quantize(Decimal('0.01'))
-        items = [
-            {
-                'numero': '01',
-                'concepto': 'Servicios Profesionales Especializados en Tecnología',
-                'cantidad': Decimal('1.00'),
-                'monto': total,
-                'itbis_nota': 'ITBIS 18% · Gravado',
-            }
-        ]
-        return items, base
+        return [], None
 
 
 class HistorialFacturasView(LoginRequiredMixin, View):
-    """Pantalla UI-18: Historial y archivo inmutable de facturas con expediente activo."""
+    """Pantalla UI-18: Historial con procedencia y expediente del comprobante."""
     http_method_names = ['get', 'head', 'options']
     template_name = 'comprobantes/historial.html'
 
@@ -53,6 +42,20 @@ class HistorialFacturasView(LoginRequiredMixin, View):
         repository = get_repository()
         facturas = repository.list_facturas()
         clientes_map = {c.id: c for c in repository.list_clientes()}
+        operaciones = repository.get_operaciones_facturas([f.id for f in facturas])
+        emisor_actual = get_emisor_info()
+        emisores = {}
+        historicas = []
+        for factura in facturas:
+            operacion = operaciones.get(factura.id)
+            if operacion is not None:
+                factura, cliente, emisor = datos_instantanea(factura, operacion)
+                emisores[factura.id] = emisor
+            else:
+                cliente = clientes_map.get(factura.cliente_id)
+            if cliente is not None:
+                historicas.append(ResumenFactura(factura, cliente, operacion))
+        historicas.sort(key=lambda item: (item.factura.fecha_emision, item.factura.id), reverse=True)
 
         # 1. Contadores globales para pestañas rápidas
         cuenta_todos = len(facturas)
@@ -65,6 +68,7 @@ class HistorialFacturasView(LoginRequiredMixin, View):
         query = (request.GET.get('q') or '').strip().lower()
         tipo_ecf = (request.GET.get('tipo_ecf') or '').strip()
         estado = (request.GET.get('estado') or '').strip()
+        origen = request.GET.get('origen', '')
         fecha_desde_str = (request.GET.get('fecha_desde') or '').strip()
         fecha_hasta_str = (request.GET.get('fecha_hasta') or '').strip()
         filtro_rapido = (request.GET.get('filtro') or 'todos').strip()
@@ -84,9 +88,9 @@ class HistorialFacturasView(LoginRequiredMixin, View):
         resumenes = []
         query_clean = query.replace('-', '').replace(' ', '')
 
-        for factura in facturas:
-            cliente = clientes_map.get(factura.cliente_id)
-            if not cliente:
+        for item in historicas:
+            factura, cliente = item.factura, item.cliente
+            if origen in ('local', 'historico') and item.origen != origen:
                 continue
 
             # Filtro por tipo e-CF
@@ -100,7 +104,7 @@ class HistorialFacturasView(LoginRequiredMixin, View):
             # Filtro por fechas
             f_fecha = factura.fecha_emision
             if hasattr(f_fecha, 'date'):
-                f_date = f_fecha.date()
+                f_date = f_fecha.astimezone(ZoneInfo('America/Santo_Domingo')).date()
             else:
                 f_date = datetime.strptime(str(f_fecha)[:10], '%Y-%m-%d').date()
 
@@ -124,23 +128,25 @@ class HistorialFacturasView(LoginRequiredMixin, View):
             if query:
                 nombre_match = query in cliente.nombre.lower()
                 encf_match = query in factura.e_ncf.lower()
-                track_match = query in factura.track_id_display.lower()
+                track_match = query in item.track_id.lower()
                 id_raw = cliente.identificacion.replace('-', '')
                 id_match = (query in cliente.identificacion.lower()) or (query_clean in id_raw)
                 if not (nombre_match or encf_match or track_match or id_match):
                     continue
 
-            resumenes.append(ResumenFactura(factura=factura, cliente=cliente))
+            resumenes.append(item)
 
         # 4. Exportar a CSV si fue solicitado
         if request.GET.get('export') == 'csv':
-            response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+            response = HttpResponse(content_type='text/csv; charset=utf-8')
+            response.write('\ufeff')
             response['Content-Disposition'] = 'attachment; filename="Historial_Facturas_eCF.csv"'
             writer = csv.writer(response)
             writer.writerow([
                 'e-NCF', 'Tipo e-CF', 'Tipo Documento', 'RNC/Cédula Receptor',
                 'Razón Social Receptor', 'Fecha Emisión', 'Monto Total (DOP)',
-                'Estado DGII', 'TrackId DGII'
+                'Estado local / histórico', 'TrackId almacenado', 'Origen', 'Fuente de datos',
+                'RNC Emisor', 'Razón Social Emisor'
             ])
             for item in resumenes:
                 writer.writerow([
@@ -149,10 +155,14 @@ class HistorialFacturasView(LoginRequiredMixin, View):
                     item.factura.tipo_display,
                     item.cliente.identificacion_display,
                     item.cliente.nombre,
-                    item.factura.fecha_emision.strftime('%d/%m/%Y %H:%M') if hasattr(item.factura.fecha_emision, 'strftime') else str(item.factura.fecha_emision),
+                    item.factura.fecha_emision.astimezone(ZoneInfo('America/Santo_Domingo')).strftime('%d/%m/%Y %H:%M') if hasattr(item.factura.fecha_emision, 'astimezone') else str(item.factura.fecha_emision),
                     f'{item.factura.monto_total:.2f}',
-                    item.factura.estado_display,
-                    item.factura.track_id_display,
+                    item.estado_display,
+                    item.track_id,
+                    item.origen_display,
+                    'Instantánea de emisión' if item.operacion is not None else 'Directorio y configuración actuales; sin instantánea',
+                    (emisores.get(item.factura.id) or emisor_actual)['rnc_raw'],
+                    (emisores.get(item.factura.id) or emisor_actual)['razon_social'],
                 ])
             return response
 
@@ -193,7 +203,8 @@ class HistorialFacturasView(LoginRequiredMixin, View):
             expediente = {
                 'factura': f,
                 'cliente': c,
-                'emisor': get_emisor_info(),
+                'emisor': emisores.get(f.id) or emisor_actual,
+                'resumen': selected_resumen,
                 'items': items_list,
                 'total_items': len(items_list),
                 'subtotal_gravado': subtotal_gravado,
@@ -204,6 +215,8 @@ class HistorialFacturasView(LoginRequiredMixin, View):
 
         # Etiquetas de filtros activos
         filtros_activos = []
+        if origen in ('local', 'historico'):
+            filtros_activos.append({'clave': 'origen', 'label': 'Origen: ' + ('Emisión local' if origen == 'local' else 'Demostración / sin operación')})
         if tipo_ecf:
             filtros_activos.append({'clave': 'tipo_ecf', 'label': f'Tipo: E{tipo_ecf}'})
         if estado:
@@ -226,6 +239,7 @@ class HistorialFacturasView(LoginRequiredMixin, View):
             'query': query,
             'tipo_ecf': tipo_ecf,
             'estado': estado,
+            'origen': origen,
             'fecha_desde': fecha_desde_str,
             'fecha_hasta': fecha_hasta_str,
             'filtro_rapido': filtro_rapido,

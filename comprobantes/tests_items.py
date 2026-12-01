@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from datetime import date
 from decimal import Decimal
 from uuid import uuid4
@@ -9,9 +10,9 @@ from frontend_data.repository import FrontendRepository
 from .items import resumen_lineas
 
 
-@override_settings(DEBUG=True, FRONTEND_AUTH_ENABLED=True, SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies')
+@override_settings(DEBUG=True, SESSION_ENGINE='django.contrib.sessions.backends.db')
 @override_settings(FRONTEND_DATA_BACKEND="memory")
-class BienesServiciosTests(SimpleTestCase):
+class BienesServiciosTests(AuthenticatedTestCase):
     def setUp(self):
         source = get_repository()
         self.repo = FrontendRepository(source.list_clientes(), source.list_facturas())

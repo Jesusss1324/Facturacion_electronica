@@ -136,13 +136,17 @@ class SQLiteRepository(FrontendRepository):
     def guardar_totales(self, borrador_id, huella, recalcular=False):
         return self._draft_action('guardar_totales', borrador_id, huella, recalcular=recalcular)
 
-    def emitir_factura(self, borrador_id, huella=None):
+    def emitir_factura(self, borrador_id, huella=None, usuario=None):
         from .emission import reservar_emision
-        return reservar_emision(self, borrador_id, huella)
+        return reservar_emision(self, borrador_id, huella, usuario=usuario)
 
     def get_operacion_factura(self, factura_id):
         from .models import OperacionEmision
         return OperacionEmision.objects.filter(factura_id=factura_id).first()
+
+    def get_operaciones_facturas(self, factura_ids):
+        from .models import OperacionEmision
+        return {op.factura_id: op for op in OperacionEmision.objects.filter(factura_id__in=factura_ids)}
 
     def list_logs(self):
         return tuple(entidad(row, EventoLog) for row in EventoRegistro.objects.order_by('-timestamp', '-id'))

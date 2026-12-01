@@ -1,4 +1,3 @@
-from frontend_data.configuration import get_emisor_info
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -9,6 +8,8 @@ from django.views import View
 
 from frontend_data import get_repository
 from .revision import monto_en_letras
+from .presentation import datos_comprobante, seguimiento
+from .qr_document import datos_qr
 
 
 
@@ -21,24 +22,12 @@ class RepresentacionImpresaPdfView(LoginRequiredMixin, View):
         repository = get_repository()
         try:
             factura = repository.get_factura(pk)
-            cliente = repository.get_cliente(factura.cliente_id)
+            factura, cliente, emisor, operacion = datos_comprobante(repository, factura)
         except KeyError as error:
             raise Http404('Factura o cliente no encontrado.') from error
 
-        operacion = repository.get_operacion_factura(factura.id)
-        emisor = get_emisor_info()
-        if operacion is not None:
-            from frontend_data.emission import _snapshot_entity
-            from frontend_data.entities import Cliente
-            cliente = _snapshot_entity(operacion.instantanea['cliente'], Cliente)
-            emisor = operacion.instantanea['emisor']
-
         # Estado del comprobante
-        simular = None if operacion else (request.GET.get('simular_estado') or request.GET.get('estado'))
-        if simular in {'aprobado', 'rechazado', 'anulado'}:
-            estado = simular
-        else:
-            estado = factura.estado
+        estado = factura.estado
 
         # Fechas
         fecha_emision = factura.fecha_emision
@@ -90,8 +79,8 @@ class RepresentacionImpresaPdfView(LoginRequiredMixin, View):
             items = [
                 {
                     'numero': '01',
-                    'concepto': 'Servicios Profesionales Especializados en Tecnología',
-                    'descripcion': 'Honorarios profesionales e infraestructura digital',
+                    'concepto': 'Desglose ilustrativo del importe histórico',
+                    'descripcion': 'Sin conceptos originales guardados. No acredita bienes o servicios facturados.',
                     'unidad_display': 'Glb',
                     'cantidad': Decimal('1.00'),
                     'precio': base_imponible,
@@ -126,7 +115,9 @@ class RepresentacionImpresaPdfView(LoginRequiredMixin, View):
             'monto_exento': Decimal('0.00'),
             'monto_total': total,
             'cantidad_en_letras': cantidad_en_letras,
-            'track_id': factura.track_id_display,
+            'track_id': seguimiento(factura, operacion),
+            'operacion': operacion,
+            'qr': datos_qr(operacion),
         }
         return context
 

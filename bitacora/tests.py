@@ -8,7 +8,7 @@ from frontend_data import get_repository
 class LogViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.user = get_user_model().objects.create_user(username='operador', password='test-access-4921')
+        cls.user = get_user_model().objects.create_user(username='operador', password='test-access-4921', rol='admin')
         cls.repo = get_repository()
 
     def test_anonymous_user_redirected_to_login(self):

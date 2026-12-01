@@ -100,6 +100,7 @@
       <span class="sr-only" role="status" aria-live="polite" data-login-status></span>
     </form>
 
+    {% if sin_usuarios %}<p><a href="{% url 'usuarios:configurar' %}">Configurar primer administrador</a></p>{% endif %}
     <p class="login-security-note">
       {% include 'includes/icon.html' with name='lock' %}
       <span>Acceso exclusivo para usuarios autorizados.</span>

@@ -78,12 +78,12 @@
             <span class="ecf-meta-label">Fecha Emisión:</span>
             <span class="ecf-meta-value">{{ fecha_emision_display }}</span>
           </div>
-          <a href="{% url 'comprobantes:tipo' %}?borrador={{ borrador.id }}" class="btn-edit-shortcut" title="Editar tipo de comprobante">
+          {% if puede_emitir %}<a href="{% url 'comprobantes:tipo' %}?borrador={{ borrador.id }}" class="btn-edit-shortcut" title="Editar tipo de comprobante">
             <svg class="icon icon-xs" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
             </svg>
             Editar Tipo
-          </a>
+          </a>{% endif %}
         </div>
       </div>
     </header>
@@ -216,7 +216,7 @@
           </div>
           <div class="qr-instructions">
             <p class="legal-cite">Conforme a Ley 253-12 y Norma General 06-2018 DGII.</p>
-            <p class="legal-desc">El código QR definitivo y la firma digital XML-DSig se estamparán tras la autorización formal del servicio de facturación e-CF.</p>
+            <p class="legal-desc">Al emitir se firmará el XML con un certificado de desarrollo y se habilitará su QR de consulta local. Sin autorización ni aceptación fiscal de DGII.</p>
             <p class="legal-hash">
               <span class="text-muted">Hash SHA-256:</span>
               <code class="code-font">{{ huella_corta }}</code>

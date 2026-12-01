@@ -1,0 +1,132 @@
+{
+  "generado_utc": "2026-11-17T17:37:20.455542+00:00",
+  "operacion_id": "44c668da-885e-4cd6-bbcf-09d628ae5e36",
+  "track_id": "41a9c822-0d8f-40ee-8429-c7447e766ef8",
+  "estado_entidad": "validado_con_firma",
+  "firma": {
+    "sha256_certificado": "61ca44a3de4b8d20f34a18d92d4e9ef81d2ae39c7091d13cf5cbf9496f94cd53",
+    "serial_certificado": "278257064101834765198302498742421475999562329353",
+    "fecha_firma": "17-11-2026 13:37:14",
+    "algoritmo": "RSA-SHA256",
+    "canonicalizacion": "C14N 1.0",
+    "entorno": "desarrollo-local"
+  },
+  "tipo": "32",
+  "encf": "E320000000130",
+  "xml_sha256": "e7005e57b577c77dac35e76815e4c0159f2f3496115b8def53f17f8499ed0cad",
+  "pdf_sha256": "5272180f79baa9ccbe083d5fc42208e751aecca97a4c14cac2056fb0d96a5d61",
+  "paginas_pdf": 1,
+  "qr_url": "http://127.0.0.1:61390/facturas/verificar/44c668da-885e-4cd6-bbcf-09d628ae5e36/e7005e57b577c77dac35e76815e4c0159f2f3496115b8def53f17f8499ed0cad/",
+  "consulta_http": 200,
+  "comprobaciones": [
+    {
+      "codigo": "TIPO_ENCF",
+      "estado": "correcto",
+      "detalle": "Tipo soportado y e-NCF coherente (E31/E32 y diez dígitos).",
+      "origen": "local"
+    },
+    {
+      "codigo": "XSD_CONTENIDO",
+      "estado": "correcto",
+      "detalle": "Estructura conforme al XSD de contenido.",
+      "origen": "XSD oficial, etapa previa a firma"
+    },
+    {
+      "codigo": "XSD_COMPLETO",
+      "estado": "correcto",
+      "detalle": "XSD completo conforme.",
+      "origen": "XSD oficial sin modificaciones"
+    },
+    {
+      "codigo": "IDENTIFICACION_EMISOR",
+      "estado": "correcto",
+      "detalle": "Formato y dígito de control del emisor.",
+      "origen": "local"
+    },
+    {
+      "codigo": "PADRON_EMISOR",
+      "estado": "correcto",
+      "detalle": "El emisor debe estar activo y habilitado en el padrón local independiente.",
+      "origen": "local"
+    },
+    {
+      "codigo": "NOMBRE_EMISOR",
+      "estado": "correcto",
+      "detalle": "La razón social debe coincidir con el padrón local.",
+      "origen": "local"
+    },
+    {
+      "codigo": "IDENTIFICACION_RECEPTOR",
+      "estado": "correcto",
+      "detalle": "Formato y dígito de control del receptor.",
+      "origen": "local"
+    },
+    {
+      "codigo": "PADRON_RECEPTOR",
+      "estado": "correcto",
+      "detalle": "Receptor identificado activo y, para E31, habilitado para crédito en este padrón local.",
+      "origen": "local"
+    },
+    {
+      "codigo": "NOMBRE_RECEPTOR",
+      "estado": "correcto",
+      "detalle": "El nombre del receptor debe coincidir con el padrón local.",
+      "origen": "local"
+    },
+    {
+      "codigo": "RECEPTOR_OBLIGATORIO",
+      "estado": "correcto",
+      "detalle": "E31 y E32 desde DOP 250,000 requieren identificar al comprador; extranjeros fuera del perfil.",
+      "origen": "Formato e-CF, RNCComprador"
+    },
+    {
+      "codigo": "FECHA",
+      "estado": "correcto",
+      "detalle": "Fecha de calendario válida; máximo un día futuro (política local).",
+      "origen": "local"
+    },
+    {
+      "codigo": "RANGO",
+      "estado": "correcto",
+      "detalle": "Número dentro de un rango local activo y vigente.",
+      "origen": "local"
+    },
+    {
+      "codigo": "PERFIL_18",
+      "estado": "correcto",
+      "detalle": "Perfil local: hasta 100 líneas gravadas al 18%, precios sin ITBIS, sin otras tasas ni recargos.",
+      "origen": "local"
+    },
+    {
+      "codigo": "CALCULO_LINEAS",
+      "estado": "correcto",
+      "detalle": "Cantidad × precio, redondeo a centavos y descuento; MontoItem sin ITBIS.",
+      "origen": "Formato e-CF y redondeo local por línea"
+    },
+    {
+      "codigo": "TOTALES",
+      "estado": "correcto",
+      "detalle": "Bases, ITBIS y total coinciden con las líneas del documento.",
+      "origen": "local"
+    },
+    {
+      "codigo": "PAGOS",
+      "estado": "correcto",
+      "detalle": "La suma de las formas de pago coincide con el total (perfil local).",
+      "origen": "local"
+    },
+    {
+      "codigo": "FIRMA",
+      "estado": "correcto",
+      "detalle": "Firma RSA-SHA256 íntegra, certificado vigente y registrado en confianza local. SHA256=61ca44a3de4b8d20f34a18d92d4e9ef81d2ae39c7091d13cf5cbf9496f94cd53",
+      "origen": "XML-DSig y confianza local"
+    },
+    {
+      "codigo": "RFCE",
+      "estado": "pendiente",
+      "origen": "límite de la recreación",
+      "detalle": "Recepción diagnóstica del E32 completo. El circuito RFCE oficial es una extensión pendiente."
+    }
+  ],
+  "nota": "Instalación temporal de prueba; la URL deja de estar disponible al finalizar la suite."
+}

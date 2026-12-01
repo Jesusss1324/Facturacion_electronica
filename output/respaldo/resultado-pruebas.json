@@ -1,0 +1,11 @@
+{
+  "ejecutado_utc": "2026-11-16T14:30:34.551348+00:00",
+  "comando": "python manage.py test --noinput --verbosity 1",
+  "pruebas": 318,
+  "segundos": 281.909,
+  "resultado": "OK",
+  "pruebas_respaldo": 16,
+  "escenarios_http": 10,
+  "datos_de_pruebas": "Instalaciones temporales independientes del origen",
+  "restauracion_instalacion_habitual": "comprobacion-instalacion.json"
+}

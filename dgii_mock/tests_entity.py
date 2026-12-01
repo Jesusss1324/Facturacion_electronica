@@ -66,8 +66,8 @@ class EntidadTests(TestCase):
             self.assertTrue(ok, detalle)
             self.assertFalse(comprobar_xsd(root, tipo)[0])
             checks = validar(root)
-            self.assertFalse([c for c in checks if c['estado'] == 'error'])
-            self.assertEqual(next(c for c in checks if c['codigo'] == 'FIRMA')['estado'], 'pendiente')
+            self.assertEqual([c['codigo'] for c in checks if c['estado'] == 'error'], ['FIRMA'])
+            self.assertEqual(next(c for c in checks if c['codigo'] == 'FIRMA')['estado'], 'error')
 
     def test_original_schema_hashes_are_preserved(self):
         import json
@@ -147,7 +147,7 @@ class EntidadTests(TestCase):
         self.assertEqual(procesar_recepciones(), 0)
         self.assertEqual(procesar_recepciones(manual=True), 1)
         receipt = RecepcionLocal.objects.get()
-        self.assertEqual(receipt.estado, 'validado_sin_firma')
+        self.assertEqual(receipt.estado, 'rechazado')
         self.assertEqual(procesar_recepciones(manual=True), 0)
 
     def test_xxe_and_bad_xml_never_access_external_resources(self):

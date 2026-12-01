@@ -70,7 +70,7 @@ def procesar_recepciones(manual=False, track_id=None):
     for receipt in qs[:100]:
         checks = validar(analizar(receipt.xml.encode('utf-8')))
         receipt.comprobaciones = checks
-        receipt.estado = 'rechazado' if any(c['estado'] == 'error' for c in checks) else 'validado_sin_firma'
+        receipt.estado = 'rechazado' if any(c['estado'] == 'error' for c in checks) else 'validado_con_firma'
         receipt.procesada = timezone.now()
         receipt.save()
         audit('administrador' if manual else 'trabajador', 'documento_procesado', receipt.estado, receipt)

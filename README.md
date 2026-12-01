@@ -1,8 +1,26 @@
 # Facturación Electrónica
 
+## Instalador de Windows
+
+`dist/InstalarFacturacion.exe` instala el programa completo para el usuario actual
+y crea accesos directos en escritorio e Inicio. Las actualizaciones y la desinstalación
+conservan las bases y certificados fuera de la carpeta del programa.
+[Instalación, construcción y pruebas](docs/instalador-windows.md).
+
+## Ejecutable único de Windows
+
+El lanzador `launcher.py` y la construcción con `scripts/build_windows.py` generan
+`dist/Facturacion.exe`: un único archivo que abre facturación, la entidad local y
+sus trabajadores, con ventana de control y datos persistentes fuera del programa.
+Instalar `requirements-desktop.txt` para construirlo. La distribución inicia una
+instalación vacía; no incluye las bases ni los certificados de trabajo.
+[Uso, construcción y comprobaciones](docs/ejecutable-windows.md).
+
 Aplicación Django para gestionar clientes y demostrar el flujo de comprobantes electrónicos E31 y E32.
 
 ## Estado actual
+
+La instalación de trabajo fue vaciada para un negocio nuevo: no tiene clientes, facturas, borradores, recepciones ni emisor de demostración. Los contadores locales están en 1 y desactivados hasta configurar la empresa. Las cantidades de demostración descritas más abajo documentan la carga histórica original. [Estado de la limpieza y configuración inicial](docs/negocio-nuevo.md).
 
 La interfaz incluye acceso, inicio con indicadores, directorio de clientes, alta, edición, detalle y cambio de estado. El asistente permite elegir tipo y receptor, completar datos generales, gestionar conceptos, calcular descuentos e ITBIS al 18%, confirmar totales y revisar el borrador.
 
@@ -26,7 +44,7 @@ Los datos iniciales incluyen 44 clientes (42 activos) y 128 comprobantes (119 ap
 2. La primera emisión valida el borrador, reserva una secuencia local E31/E32 y guarda una factura en estado `generado` junto con una operación única. No se aprueba automáticamente ni se transmite información a la DGII.
 3. Un doble clic, reintento o solicitud simultánea del mismo borrador devuelve la misma factura, sin consumir otra secuencia. El borrador emitido no admite modificaciones.
 4. La relación borrador-factura se guarda en SQLite con una restricción única. Las escrituras usan transacciones IMMEDIATE y un tiempo de espera de 20 segundos para serializar cambios en esta instalación local, también entre procesos. La emisión repetida recupera la factura guardada después de reiniciar. Los contadores locales se guardan en `SecuenciaLocal`; los rangos fiscales autorizados y el circuito externo siguen pendientes.
-5. XML y PDF son representaciones de demostración, sin validez fiscal. El XML se construye con ElementTree para escapar nombres, direcciones y conceptos que contengan `&`, `<` o `>`. No se incluyen firmas ni certificados ficticios. La vista previa del borrador no asigna un e-NCF.
+5. XML y PDF son representaciones de demostración, sin validez fiscal. El contenido XML se construye con ElementTree para escapar nombres, direcciones y conceptos que contengan `&`, `<` o `>`. Las operaciones nuevas se firman con certificados de desarrollo antes del envío a la entidad local; las vistas previas permanecen sin firma y no asignan un e-NCF.
 
 ### Comportamiento esperado de una integración real
 
@@ -47,8 +65,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Abrir http://127.0.0.1:8000/acceso/iniciar-sesion/ con `user` / `1234`.
-El acceso local está definido en `usuarios/frontend_auth.py`, requiere `DEBUG=True` y `FRONTEND_AUTH_ENABLED=True` y utiliza cookies firmadas sin usuarios ni sesiones SQL. Al desactivarlo se utiliza la autenticación habitual de Django.
+Abrir [Iniciar sesión](http://127.0.0.1:8000/acceso/iniciar-sesion/). Si no existen cuentas, usar «Configurar primer administrador» y elegir usuario y contraseña propios. El acceso de demostración fue eliminado; todas las cuentas y sesiones se guardan en SQLite. Las cuentas existentes se conservan.
 
 ## Rutas principales
 
@@ -70,7 +87,7 @@ Consultar los archivos `bitacora/urls.py` y `core/urls.py` para bitácora y marc
 .\.venv\Scripts\python.exe manage.py test --noinput
 ```
 
-La suite general crea y destruye una base SQLite de pruebas; no usa la base de negocio. Los módulos de interfaz basados en `SimpleTestCase` usan repositorios en memoria. Las pruebas cubren acceso, validación, cálculos, navegación, emisión, documentos y controles de concurrencia.
+La suite general crea y destruye bases SQLite de pruebas; no usa la base de negocio. Las pruebas de interfaz usan cuentas SQL reales, incluso cuando sustituyen el repositorio comercial por memoria. Las pruebas cubren acceso, permisos, configuración, validación, cálculos, navegación, emisión, documentos y controles de concurrencia.
 
 ## Organización y próximos pasos
 
@@ -128,8 +145,84 @@ Se corrigieron las identificaciones conocidas del conjunto de demostración y el
 
 La entrega local confirma su intención antes de hacer HTTP y consulta la recepción después de un timeout o reinicio. Sólo una confirmación de «No recibido» habilita reenviar los mismos bytes y secuencia. Los datos de facturación y los de la entidad no se sincronizan automáticamente.
 
-La firma sigue siendo la siguiente etapa: un documento sin errores se marca `validado_sin_firma`, nunca `aprobado`. Se distingue la validación de contenido previo a firma de la validación completa del XSD; el esquema exige la sección de firma. El circuito RFCE de E32 de bajo monto también queda documentado como extensión pendiente. Las políticas locales se distinguen expresamente de las reglas oficiales.
+La etapa de firma descrita a continuación amplía esta entidad: las recepciones nuevas sin errores se marcan `validado_con_firma`, nunca `aprobado`. Las recepciones previas `validado_sin_firma` se conservan como históricas. El circuito RFCE de E32 de bajo monto sigue documentado como extensión pendiente. Las políticas locales se distinguen expresamente de las reglas oficiales.
 
 Fuentes, versiones, normalización del esquema publicado, catálogo de reglas, contrato HTTP, perfil soportado y limitaciones: [docs/entidad-local.md](docs/entidad-local.md).
 
 Las rutas opcionales `FACTURACION_DB`, `ENTIDAD_DB`, `LOCAL_ENTITY_URL` y `LOCAL_ENTITY_TOKEN_FILE` permiten pruebas aisladas y el futuro empaquetado. No hace falta configurarlas para el arranque local normal. La credencial de integración y los registros operativos de la entidad se guardan bajo `.local/`, excluido de Git. No publiques esa carpeta ni las bases.
+
+### Coherencia de las pantallas del comprobante
+
+El detalle, el visor XML, el PDF y el seguimiento de operaciones nuevas utilizan los datos de factura, receptor y emisor guardados en la instantánea de emisión. Editar después el cliente o la configuración no cambia esos datos históricos; el estado y el seguimiento de recepción sí se actualizan. El detalle usa el mismo redondeo por línea que la emisión y el PDF.
+
+Las causas de rechazo del detalle proceden de las comprobaciones guardadas por la entidad local. Si no hay causa, seguimiento o datos de anulación registrados, se indica su ausencia sin inventar reglas, identificadores ni actas. Los parámetros de simulación no sustituyen el estado de operaciones persistidas. El detalle identifica expresamente el entorno local, la presencia o ausencia de firma de desarrollo y el QR de consulta local cuando existe XML guardado, sin atribuir aprobación fiscal a DGII.
+
+## Paso 4: firma y verificación XML-DSig
+
+Estado vigente: las etapas anteriores describen la evolución del proyecto; las limitaciones antiguas sobre firma quedan sustituidas por este apartado.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate --noinput
+.\.venv\Scripts\python.exe manage.py crear_certificado_desarrollo --confiar-en-entidad
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+La creación del certificado es una operación única por instalación: no repetirla si ya existe el material. Genera RSA de 2048 bits, X.509 autofirmado de desarrollo, clave cifrada y contraseña aleatoria bajo `.local/firma/`. La opción `--confiar-en-entidad` registra explícitamente sólo el certificado público en `.local/entidad-confianza/`. Las rutas se pueden configurar con `LOCAL_XML_SIGNING_DIR` y `LOCAL_XML_TRUST_DIR`. La entidad nunca confía automáticamente en el certificado incluido en un XML.
+
+Antes de entregar una operación nueva, el trabajador añade `FechaHoraFirma`, firma el ECF completo con RSA-SHA256, digest SHA-256 y C14N 1.0, autoverifica la firma y exige el XSD completo. Guarda los bytes firmados, su SHA-256 y los metadatos del certificado. Si falta la clave o falla la firma, conserva la reserva pendiente con error y no envía. Los reintentos y descargas reutilizan el mismo XML guardado, incluso después de reiniciar o cambiar la configuración.
+
+La entidad verifica criptografía, certificado registrado, vigencia, fecha, uso de firma y titular vinculado al RNC. El resultado `validado_con_firma` corresponde a `firmado_local` en la factura; no es aprobación DGII. Las pantallas distinguen documento firmado de verificación por la entidad. Las operaciones históricas no se vuelven a firmar: las preparadas sin firma y aún no enviadas se detienen para revisión, y las inciertas se consultan conservando sus bytes.
+
+Las pruebas usan claves y confianza efímeras independientes de la instalación. Se cubren ambos tipos E31/E32, verificación de firma y digest independiente de SignXML, alteraciones, certificado vencido/futuro/no confiable, titular incorrecto, clave diferente, referencias parciales o externas, algoritmos fuera de perfil y recuperación sin duplicados.
+
+RFCE, PFX/P12, certificados oficiales, cadena de confianza pública/revocación, integración DGII y empaquetado Windows siguen fuera de esta etapa. El QR de consulta local se implementa en el paso 6. Detalles operativos, rotación y fuentes: [docs/entidad-local.md](docs/entidad-local.md).
+
+## Paso 5: pruebas de extremo a extremo
+
+Para ejecutar las comprobaciones de PDF/QR incluidas en la suite, instalar también las dependencias de desarrollo: `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`.
+
+`frontend_data.tests_e2e` inicia ambos servidores como procesos independientes y recorre los formularios por HTTP real con sesión y CSRF. Usa puertos libres y una instalación temporal con bases, certificados y confianza propios; no requiere iniciar servidores ni configurar certificados de la instalación habitual.
+
+```powershell
+.\.venv\Scripts\python.exe manage.py test frontend_data.tests_e2e --noinput --verbosity 2
+```
+
+Las pruebas cubren E31/E32 firmado, pantallas y descargas, respuesta perdida, corte de conexión antes de recibir, indisponibilidad, reinicio del emisor tras entregar el XML, reinicio de la entidad con recepción pausada, cuatro emisiones simultáneas, controles de acceso/CSRF/huella/confianza y conservación histórica después de editar un cliente. Verifican identidad de factura, TrackId, XML y huella entre procesos, sin duplicar documento ni consumir otra secuencia. La recuperación espera el bloqueo real de 30 segundos; no manipula su vencimiento. La suite completa también incluye estas pruebas y necesita permitir procesos y conexiones loopback.
+
+Este cierre corresponde al circuito HTTP local; no ejecuta JavaScript en un navegador ni acredita integración con DGII. Procedimiento, aislamiento y condiciones de cada escenario: [docs/pruebas-e2e.md](docs/pruebas-e2e.md).
+
+## Paso 6: PDF, QR y evidencias
+
+El PDF descargado incorpora QR vectorial escaneable, enlace de consulta, huella del XML y del certificado de desarrollo, conceptos con descripción e ITBIS, totales y numeración real de páginas. El detalle y el visor HTML usan el mismo QR. El visor se presenta como documento continuo; la paginación pertenece al PDF generado en servidor.
+
+El QR apunta a `/facturas/verificar/<operacion>/<sha256>/` y comprueba la referencia del XML persistido. La consulta de sólo lectura muestra datos mínimos del emisor, comprobante, total y resultado local, sin publicar datos del receptor. No valida un PDF externo ni corresponde a un timbre DGII. Se requiere la misma instalación en ejecución; `127.0.0.1` no permite consultar desde otro teléfono o equipo. Si no existe XML guardado e íntegro, no se inventa un QR para el historial.
+
+`LOCAL_VERIFICATION_BASE_URL` configura el origen local, por defecto `http://127.0.0.1:8000`. Debe ser HTTP de loopback sin ruta ni credenciales. Configurarlo al cambiar el puerto; no se deriva de la cabecera Host de la petición.
+
+Para renovar las evidencias de forma reproducible:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe scripts/actualizar_evidencias.py
+```
+
+El comando ejecuta la suite completa con datos temporales y exporta dos comprobantes E31/E32, sus XML firmados, manifiestos, registro de pruebas, vistas PNG y un Informe 3 actualizado en `output/pdf/`. Los QR de las muestras usan puertos temporales: se comprueba su lectura y consulta durante la ejecución y sus destinos dejan de existir al cerrar las pruebas. [Procedimiento y alcance](docs/pdf-qr-evidencias.md).
+
+## Historial de demostración y trazabilidad
+
+El historial distingue «Emisión local» de «Demostración / sin operación». Cuando existe una operación, listado, búsquedas, tabla, expediente y CSV usan su instantánea de factura, receptor y emisor. El estado y el seguimiento se actualizan desde los registros de la operación. Sin operación se informa que faltan datos históricos y evidencia de recepción/firma; no se inventan dictámenes, reglas de rechazo, seguimientos ni conceptos.
+
+La ruta de procesamiento de un histórico dirige a un resultado de sólo lectura y ya no ejecuta el pipeline simulado. Los parámetros de URL no fuerzan estados en detalle, XML, PDF o resultado. El CSV identifica origen y fuente, usa datos históricos cuando están disponibles y conserva los mismos filtros y fechas locales que la pantalla. No se limpian ni recargan registros existentes. [Alcance y pruebas](docs/historial-trazabilidad.md).
+
+## Respaldo y restauración comprobados
+
+Los comandos `respaldar_instalacion`, `verificar_respaldo` y `restaurar_instalacion` conservan ambas bases, secuencias, XML/TrackId, certificados y credenciales en un archivo cifrado autenticado. Se valida la coherencia de los datos antes de publicarlo y al recuperarlo. La restauración exige una carpeta nueva; `iniciar_instalacion` arranca ambos servidores con los archivos recuperados. Nunca ejecutes origen y recuperación emitiendo al mismo tiempo.
+
+La prueba HTTP recupera una instalación con documentos firmados y una recepción pendiente, mantiene sus identificadores y emite los siguientes E31/E32 sin reutilizar números. La copia habitual reside en `.local/respaldos/`; guarda otra en un medio independiente y protege la clave por separado. [Comandos, controles, límites y evidencias](docs/respaldo-restauracion.md).
+
+## Usuarios, permisos y configuración
+
+Las cuentas persistentes tienen perfiles de administrador, emisor y consulta. El servidor comprueba los permisos en pantallas, acciones y descargas; el menú muestra las opciones disponibles. El administrador crea y desactiva cuentas, cambia perfiles y restablece contraseñas; cada usuario puede cambiar su contraseña. Las sesiones se revocan en servidor y las emisiones nuevas identifican al operador que reservó la secuencia.
+
+En `/configuracion/`, el administrador edita el emisor y los rangos E31/E32, consulta el certificado público y las URL locales. Se impiden retrocesos de contador, colisiones, activación de rangos vencidos y sobrescrituras de formularios antiguos. Los cambios se registran en auditoría y los documentos emitidos conservan su instantánea. [Guía operativa y límites](docs/usuarios-configuracion.md).

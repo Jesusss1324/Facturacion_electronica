@@ -1,5 +1,5 @@
 {% extends 'layouts/app.html' %}
-{% load static ui_format %}
+{% load static ui_format tz %}
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/pages/comprobante-historial.css' %}">
@@ -18,27 +18,28 @@
     </div>
     <h1 class="page-title">Historial de facturas & Expediente Activo</h1>
     <p class="page-description text-muted">
-      Explora el archivo tributario inmutable con inspección directa en tiempo real sin abandonar la vista de lista.
+      Emisiones locales e historial de demostración. Sin aceptación DGII. Los registros sin operación no tienen instantáneas históricas.
     </p>
   </div>
   <div class="page-actions header-action-buttons">
-    <a href="?{% if query %}q={{ query }}&{% endif %}{% if tipo_ecf %}tipo_ecf={{ tipo_ecf }}&{% endif %}{% if estado %}estado={{ estado }}&{% endif %}export=csv" class="btn btn-outline btn-sm">
+    <a href="{% historial_url export='csv' page='' selected_id='' %}" class="btn btn-outline btn-sm">
       <svg class="icon icon-xs" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
       </svg>
       <span>Exportar CSV</span>
     </a>
-    <a href="{% url 'comprobantes:nueva' %}" class="btn btn-primary btn-sm">
+    {% if puede_emitir %}<a href="{% url 'comprobantes:nueva' %}" class="btn btn-primary btn-sm">
       <svg class="icon icon-xs" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
       </svg>
       <span>+ Nueva factura</span>
-    </a>
+    </a>{% endif %}
   </div>
 </header>
 {% endblock %}
 
 {% block content %}
+{% timezone "America/Santo_Domingo" %}
 <div class="historial-wrapper" data-historial-root>
 
   {# BARRA DE CONTROL Y BÚSQUEDA #}
@@ -62,14 +63,24 @@
             autocomplete="off"
           >
           {% if query %}
-            <a href="{% url 'comprobantes:historial' %}?filtro={{ filtro_rapido }}&vista={{ vista }}" class="btn-clear-search" title="Limpiar búsqueda">&times;</a>
+            <a href="{% historial_url q='' page='' selected_id='' %}" class="btn-clear-search" title="Limpiar búsqueda">&times;</a>
           {% endif %}
         </div>
 
         <input type="hidden" name="filtro" value="{{ filtro_rapido }}">
         <input type="hidden" name="vista" value="{{ vista }}">
+        <label>Origen <select name="origen"><option value="">Todos</option><option value="local" {% if origen == 'local' %}selected{% endif %}>Emisión local</option><option value="historico" {% if origen == 'historico' %}selected{% endif %}>Demostración / sin operación</option></select></label>
         {% if tipo_ecf %}<input type="hidden" name="tipo_ecf" value="{{ tipo_ecf }}">{% endif %}
-        {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
+        <label>Estado <select name="estado">
+          <option value="">Todos</option>
+          <option value="generado" {% if estado == 'generado' %}selected{% endif %}>En preparación</option>
+          <option value="enviado" {% if estado == 'enviado' %}selected{% endif %}>Recibido por entidad local</option>
+          <option value="validado" {% if estado == 'validado' %}selected{% endif %}>Validación anterior sin firma</option>
+          <option value="firmado_local" {% if estado == 'firmado_local' %}selected{% endif %}>Validado y firmado localmente</option>
+          <option value="rechazado" {% if estado == 'rechazado' %}selected{% endif %}>Rechazado</option>
+          <option value="aprobado" {% if estado == 'aprobado' %}selected{% endif %}>Aprobado (histórico)</option>
+          <option value="anulado" {% if estado == 'anulado' %}selected{% endif %}>Anulado (histórico)</option>
+        </select></label>
         {% if fecha_desde %}<input type="hidden" name="fecha_desde" value="{{ fecha_desde }}">{% endif %}
         {% if fecha_hasta %}<input type="hidden" name="fecha_hasta" value="{{ fecha_hasta }}">{% endif %}
 
@@ -79,7 +90,7 @@
       {# Alternador de Vista (Dividida con Expediente vs Tabla Completa) #}
       <div class="view-mode-toggle" role="group" aria-label="Modo de visualización">
         <a
-          href="?{% if query %}q={{ query }}&{% endif %}{% if tipo_ecf %}tipo_ecf={{ tipo_ecf }}&{% endif %}{% if estado %}estado={{ estado }}&{% endif %}filtro={{ filtro_rapido }}&vista=dividida"
+          href="{% historial_url vista='dividida' %}"
           class="btn-toggle {% if vista == 'dividida' %}is-active{% endif %}"
           title="Vista dividida con expediente activo"
         >
@@ -89,7 +100,7 @@
           <span>Dividida</span>
         </a>
         <a
-          href="?{% if query %}q={{ query }}&{% endif %}{% if tipo_ecf %}tipo_ecf={{ tipo_ecf }}&{% endif %}{% if estado %}estado={{ estado }}&{% endif %}filtro={{ filtro_rapido }}&vista=tabla"
+          href="{% historial_url vista='tabla' %}"
           class="btn-toggle {% if vista == 'tabla' %}is-active{% endif %}"
           title="Vista de tabla completa"
         >
@@ -104,19 +115,19 @@
     {# Fila 2: Pills de Filtrado Rápido #}
     <div class="toolbar-pills-row">
       <nav class="quick-pills" aria-label="Filtros rápidos de comprobantes">
-        <a href="?vista={{ vista }}" class="pill-btn {% if filtro_rapido == 'todos' and not tipo_ecf and not estado %}is-active{% endif %}">
+        <a href="{% historial_url filtro='' tipo_ecf='' estado='' page='' selected_id='' %}" class="pill-btn {% if filtro_rapido == 'todos' and not tipo_ecf and not estado %}is-active{% endif %}">
           Todos <span class="pill-count">({{ cuenta_todos }})</span>
         </a>
-        <a href="?filtro=e31&vista={{ vista }}" class="pill-btn {% if filtro_rapido == 'e31' or tipo_ecf == '31' %}is-active{% endif %}">
+        <a href="{% historial_url filtro='e31' tipo_ecf='' estado='' page='' selected_id='' %}" class="pill-btn {% if filtro_rapido == 'e31' or tipo_ecf == '31' %}is-active{% endif %}">
           E31 Crédito Fiscal <span class="pill-count">({{ cuenta_e31 }})</span>
         </a>
-        <a href="?filtro=e32&vista={{ vista }}" class="pill-btn {% if filtro_rapido == 'e32' or tipo_ecf == '32' %}is-active{% endif %}">
+        <a href="{% historial_url filtro='e32' tipo_ecf='' estado='' page='' selected_id='' %}" class="pill-btn {% if filtro_rapido == 'e32' or tipo_ecf == '32' %}is-active{% endif %}">
           E32 Consumo <span class="pill-count">({{ cuenta_e32 }})</span>
         </a>
-        <a href="?filtro=aprobados&vista={{ vista }}" class="pill-btn pill-success {% if filtro_rapido == 'aprobados' or estado == 'aprobado' %}is-active{% endif %}">
-          ✔ Aprobados <span class="pill-count">({{ cuenta_aprobados }})</span>
+        <a href="{% historial_url filtro='aprobados' tipo_ecf='' estado='' page='' selected_id='' %}" class="pill-btn pill-success {% if filtro_rapido == 'aprobados' or estado == 'aprobado' %}is-active{% endif %}">
+          ✔ Aprobados (histórico) <span class="pill-count">({{ cuenta_aprobados }})</span>
         </a>
-        <a href="?filtro=rechazados&vista={{ vista }}" class="pill-btn pill-danger {% if filtro_rapido == 'rechazados' or estado == 'rechazado' %}is-active{% endif %}">
+        <a href="{% historial_url filtro='rechazados' tipo_ecf='' estado='' page='' selected_id='' %}" class="pill-btn pill-danger {% if filtro_rapido == 'rechazados' or estado == 'rechazado' %}is-active{% endif %}">
           ⊗ Rechazados <span class="pill-count">({{ cuenta_rechazados }})</span>
         </a>
       </nav>
@@ -133,13 +144,13 @@
         {% if query %}
           <span class="filter-chip">
             Búsqueda: "{{ query }}"
-            <a href="?{% if tipo_ecf %}tipo_ecf={{ tipo_ecf }}&{% endif %}{% if estado %}estado={{ estado }}&{% endif %}filtro={{ filtro_rapido }}&vista={{ vista }}" class="chip-remove">&times;</a>
+            <a href="{% historial_url q='' page='' selected_id='' %}" class="chip-remove">&times;</a>
           </span>
         {% endif %}
         {% for fa in filtros_activos %}
           <span class="filter-chip">
             {{ fa.label }}
-            <a href="?{% if query %}q={{ query }}&{% endif %}vista={{ vista }}" class="chip-remove">&times;</a>
+            <a href="{% historial_url remove=fa.clave page='' selected_id='' %}" class="chip-remove">&times;</a>
           </span>
         {% endfor %}
         <a href="{% url 'comprobantes:historial' %}?vista={{ vista }}" class="btn-clear-all text-muted">Limpiar filtros</a>
@@ -162,9 +173,9 @@
       <p class="empty-description text-muted">
         Aún no has generado ninguna factura electrónica en esta sesión.
       </p>
-      <a href="{% url 'comprobantes:nueva' %}" class="btn btn-primary">
+      {% if puede_emitir %}<a href="{% url 'comprobantes:nueva' %}" class="btn btn-primary">
         + Crear primera factura
-      </a>
+      </a>{% endif %}
     </div>
 
   {% elif page_obj.paginator.count == 0 %}
@@ -204,7 +215,7 @@
                     <svg class="icon icon-xs text-muted" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <a href="?selected_id={{ item.factura.id }}{% if query %}&q={{ query }}{% endif %}{% if tipo_ecf %}&tipo_ecf={{ tipo_ecf }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}&filtro={{ filtro_rapido }}&vista={{ vista }}&page={{ page_obj.number }}" class="item-encf-link code-font">
+                    <a href="{% historial_url selected_id=item.factura.id %}" class="item-encf-link code-font">
                       {{ item.factura.e_ncf }}
                     </a>
                     <span class="badge badge-subtle">E{{ item.factura.tipo_ecf }} {{ item.factura.tipo_display }}</span>
@@ -223,15 +234,7 @@
                   </div>
 
                   <div class="item-status-wrapper">
-                    {% if item.factura.estado == 'aprobado' %}
-                      <span class="badge badge-success-subtle">● Aprobado DGII</span>
-                    {% elif item.factura.estado == 'rechazado' %}
-                      <span class="badge badge-danger-subtle">● Rechazado</span>
-                    {% elif item.factura.estado == 'anulado' %}
-                      <span class="badge badge-warning-subtle">● Anulado</span>
-                    {% else %}
-                      <span class="badge badge-primary-subtle">● {{ item.factura.estado_display }}</span>
-                    {% endif %}
+                    <span class="badge badge-subtle">{{ item.estado_display }}</span><span class="text-muted small">{{ item.origen_display }}</span>
                   </div>
                 </div>
               </article>
@@ -246,7 +249,7 @@
 
             <nav class="pagination-nav" aria-label="Navegación de páginas">
               {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tipo_ecf %}&tipo_ecf={{ tipo_ecf }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}&filtro={{ filtro_rapido }}&vista={{ vista }}" class="page-link">&larr;</a>
+                <a href="{% historial_url page=page_obj.previous_page_number selected_id='' %}" class="page-link">&larr;</a>
               {% else %}
                 <span class="page-link is-disabled">&larr;</span>
               {% endif %}
@@ -255,12 +258,12 @@
                 {% if p == page_obj.number %}
                   <span class="page-link is-active" aria-current="page">{{ p }}</span>
                 {% elif p >= page_obj.number|add:"-2" and p <= page_obj.number|add:"2" %}
-                  <a href="?page={{ p }}{% if query %}&q={{ query }}{% endif %}{% if tipo_ecf %}&tipo_ecf={{ tipo_ecf }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}&filtro={{ filtro_rapido }}&vista={{ vista }}" class="page-link">{{ p }}</a>
+                  <a href="{% historial_url page=p selected_id='' %}" class="page-link">{{ p }}</a>
                 {% endif %}
               {% endfor %}
 
               {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tipo_ecf %}&tipo_ecf={{ tipo_ecf }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}&filtro={{ filtro_rapido }}&vista={{ vista }}" class="page-link">&rarr;</a>
+                <a href="{% historial_url page=page_obj.next_page_number selected_id='' %}" class="page-link">&rarr;</a>
               {% else %}
                 <span class="page-link is-disabled">&rarr;</span>
               {% endif %}
@@ -280,15 +283,15 @@
                     <svg class="icon icon-xs text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
-                    <span>EXPEDIENTE FISCAL ACTIVO</span>
+                    <span>EXPEDIENTE ACTIVO</span>
                   </div>
-                  <span class="sync-status">● Sincronizado DGII</span>
+                  <span class="sync-status">{{ expediente.resumen.origen_display }}</span>
                 </div>
 
                 <div class="navy-main-row">
                   <div>
                     <strong class="navy-encf code-font">{{ expediente.factura.e_ncf }}</strong>
-                    <div class="navy-trackid code-font text-muted">TrackId: {{ expediente.factura.track_id_display }}</div>
+                    <div class="navy-trackid code-font text-muted">Seguimiento: {{ expediente.resumen.seguimiento_display }}</div>
                   </div>
                   <div class="navy-total-box">
                     <span class="total-label">TOTAL FISCAL</span>
@@ -301,44 +304,16 @@
               <div class="inspector-body">
                 
                 {# Estado de Timbrado #}
-                <div class="inspector-status-box {% if expediente.es_aprobado %}status-box-aprobado{% elif expediente.es_rechazado %}status-box-rechazado{% else %}status-box-anulado{% endif %}">
-                  <div class="status-box-icon">
-                    {% if expediente.es_aprobado %}
-                      <svg class="icon icon-sm text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    {% else %}
-                      <svg class="icon icon-sm text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                      </svg>
-                    {% endif %}
-                  </div>
-                  <div>
-                    <strong class="status-box-title">
-                      {% if expediente.es_aprobado %}
-                        Aprobado y Timbrado por DGII
-                      {% elif expediente.es_rechazado %}
-                        Rechazado por DGII
-                      {% else %}
-                        Comprobante Anulado
-                      {% endif %}
-                    </strong>
-                    <p class="status-box-desc text-muted">
-                      {% if expediente.es_aprobado %}
-                        Acuse de recibo conforme · Sello criptográfico validado.
-                      {% elif expediente.es_rechazado %}
-                        Rechazo en validación fiscal de receptor o impuestos.
-                      {% else %}
-                        Sin efecto tributario registrado en log de auditoría.
-                      {% endif %}
-                    </p>
+                <div class="inspector-status-box">
+                  <div><strong class="status-box-title">{{ expediente.resumen.estado_display }}</strong>
+                    <p class="status-box-desc text-muted">{% if expediente.resumen.operacion %}Datos conservados en la instantánea de emisión. <a href="{% url 'comprobantes:procesamiento' expediente.factura.id %}">Ver comprobaciones y seguimiento</a>{% else %}Historial de demostración sin operación. Emisor y receptor del directorio actual; no se conservan sus datos históricos ni comprobaciones fiscales.{% endif %}</p>
                   </div>
                 </div>
 
                 {# Emisor & Receptor #}
                 <div class="inspector-parties-grid">
                   <div class="party-col">
-                    <span class="party-label">EMISOR AUTORIZADO</span>
+                    <span class="party-label">EMISOR REGISTRADO</span>
                     <strong class="party-name">{{ expediente.emisor.razon_social }}</strong>
                     <span class="party-rnc text-muted">RNC: {{ expediente.emisor.rnc }}</span>
                   </div>
@@ -368,13 +343,14 @@
                           <strong class="item-row-amount code-font">{{ item.monto|moneda_rd }}</strong>
                         </div>
                       </div>
+                    {% empty %}<p>Sin conceptos originales guardados. Sólo consta el importe total.</p>
                     {% endfor %}
                   </div>
 
-                  <div class="inspector-subtotal-bar">
+                  {% if expediente.items %}<div class="inspector-subtotal-bar">
                     <span class="text-muted">Subtotal Gravado (ITBIS 18%):</span>
                     <strong class="code-font">{{ expediente.subtotal_gravado|moneda_rd }}</strong>
-                  </div>
+                  </div>{% endif %}
                 </div>
 
               </div>
@@ -412,7 +388,7 @@
                 <th scope="col">CLIENTE / RAZÓN SOCIAL</th>
                 <th scope="col">FECHA / HORA</th>
                 <th scope="col" class="text-right">TOTAL FACTURA</th>
-                <th scope="col">ESTADO FISCAL DGII</th>
+                <th scope="col">ESTADO LOCAL / HISTÓRICO</th>
                 <th scope="col" class="text-right">ACCIONES</th>
               </tr>
             </thead>
@@ -443,15 +419,7 @@
                     <strong class="code-font">{{ item.factura.monto_total|moneda_rd }}</strong>
                   </td>
                   <td>
-                    {% if item.factura.estado == 'aprobado' %}
-                      <span class="badge badge-success-subtle">✔ Aprobado DGII</span>
-                    {% elif item.factura.estado == 'rechazado' %}
-                      <span class="badge badge-danger-subtle">⊗ Rechazado</span>
-                    {% elif item.factura.estado == 'anulado' %}
-                      <span class="badge badge-warning-subtle">⊘ Anulado</span>
-                    {% else %}
-                      <span class="badge badge-primary-subtle">{{ item.factura.estado_display }}</span>
-                    {% endif %}
+                    <span class="badge badge-subtle">{{ item.estado_display }}</span><span class="text-muted small">{{ item.origen_display }}</span>
                   </td>
                   <td class="text-right">
                     <div class="table-action-btns">
@@ -480,7 +448,7 @@
 
           <nav class="pagination-nav" aria-label="Navegación de páginas">
             {% if page_obj.has_previous %}
-              <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tipo_ecf %}&tipo_ecf={{ tipo_ecf }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}&filtro={{ filtro_rapido }}&vista={{ vista }}" class="page-link">&larr; Anterior</a>
+              <a href="{% historial_url page=page_obj.previous_page_number selected_id='' %}" class="page-link">&larr; Anterior</a>
             {% else %}
               <span class="page-link is-disabled">&larr; Anterior</span>
             {% endif %}
@@ -489,12 +457,12 @@
               {% if p == page_obj.number %}
                 <span class="page-link is-active" aria-current="page">{{ p }}</span>
               {% elif p >= page_obj.number|add:"-2" and p <= page_obj.number|add:"2" %}
-                <a href="?page={{ p }}{% if query %}&q={{ query }}{% endif %}{% if tipo_ecf %}&tipo_ecf={{ tipo_ecf }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}&filtro={{ filtro_rapido }}&vista={{ vista }}" class="page-link">{{ p }}</a>
+                <a href="{% historial_url page=p selected_id='' %}" class="page-link">{{ p }}</a>
               {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
-              <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tipo_ecf %}&tipo_ecf={{ tipo_ecf }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}&filtro={{ filtro_rapido }}&vista={{ vista }}" class="page-link">Siguiente &rarr;</a>
+              <a href="{% historial_url page=page_obj.next_page_number selected_id='' %}" class="page-link">Siguiente &rarr;</a>
             {% else %}
               <span class="page-link is-disabled">Siguiente &rarr;</span>
             {% endif %}
@@ -507,4 +475,5 @@
   {% endif %}
 
 </div>
+{% endtimezone %}
 {% endblock %}

@@ -12,8 +12,8 @@
     <p class="text-muted">Aquí tienes un resumen de la actividad reciente y el estado de tus comprobantes electrónicos.</p>
   </div>
   <div class="page-actions">
-    <a class="btn btn-secondary" href="{% url 'clientes:crear' %}">{% include 'includes/icon.html' with name='plus' %} Nuevo cliente</a>
-    <a class="btn btn-primary" href="{% url 'comprobantes:nueva' %}">{% include 'includes/icon.html' with name='plus' %} Nueva factura</a>
+    {% if puede_emitir %}<a class="btn btn-secondary" href="{% url 'clientes:crear' %}">{% include 'includes/icon.html' with name='plus' %} Nuevo cliente</a>{% endif %}
+    {% if puede_emitir %}<a class="btn btn-primary" href="{% url 'comprobantes:nueva' %}">{% include 'includes/icon.html' with name='plus' %} Nueva factura</a>{% endif %}
   </div>
 </header>
 {% endblock %}
@@ -101,7 +101,7 @@
     <span class="empty-state-icon">{% include 'includes/icon.html' with name='invoices' %}</span>
     <h3>No hay facturas registradas todavía</h3>
     <p class="text-muted">Crea tu primera factura electrónica para comenzar.</p>
-    <a class="btn btn-primary" href="{% url 'comprobantes:nueva' %}">{% include 'includes/icon.html' with name='plus' %} Nueva factura</a>
+    {% if puede_emitir %}<a class="btn btn-primary" href="{% url 'comprobantes:nueva' %}">{% include 'includes/icon.html' with name='plus' %} Nueva factura</a>{% endif %}
   </div>
   {% endif %}
 </section>

@@ -10,6 +10,7 @@
 {% endblock %}
 
 {% block content %}
+{% if not operacion %}<p class="alert">XML reconstruido de demostración con datos actuales. No hay un XML original guardado ni evidencia de emisión o firma.</p>{% endif %}
 <div class="xml-view-container">
 
   {# BARRA SUPERIOR DE ACCIONES Y ENLACES #}
@@ -81,7 +82,7 @@
       </div>
       <div class="meta-card-body">
         <span class="meta-card-label">FIRMA DIGITAL</span>
-        <strong class="meta-card-title code-font">Sin firma digital</strong>
+        <strong class="meta-card-title code-font">{% if operacion.firma %}XML-DSig RSA-SHA256{% else %}Sin firma digital{% endif %}</strong>
         <span class="meta-card-sub text-muted">Documento de demostración</span>
       </div>
     </div>
@@ -182,25 +183,25 @@
         {# Nodo 3: Signature #}
         <details class="inspector-node" open>
           <summary class="node-summary">
-            <strong class="node-tag">Firma no disponible</strong>
-            <span class="badge badge-success-subtle">Sin firma digital</span>
+            <strong class="node-tag">{% if operacion.firma %}Signature{% else %}Firma no disponible{% endif %}</strong>
+            <span class="badge badge-subtle">{% if operacion.firma %}Certificado de desarrollo{% else %}Sin firma digital{% endif %}</span>
           </summary>
           <div class="node-details">
             <div class="node-item">
               <span class="node-lbl">Algoritmo:</span>
-              <span class="code-font">Pendiente</span>
+              <span class="code-font">{{ operacion.firma.algoritmo|default:'Pendiente' }}</span>
             </div>
             <div class="node-item">
               <span class="node-lbl">Canonicalización:</span>
-              <span class="code-font">Pendiente</span>
+              <span class="code-font">{{ operacion.firma.canonicalizacion|default:'Pendiente' }}</span>
             </div>
             <div class="node-item">
               <span class="node-lbl">Transform:</span>
-              <span class="code-font">Pendiente</span>
+              <span class="code-font">{% if operacion.firma %}enveloped-signature{% else %}Pendiente{% endif %}</span>
             </div>
             <div class="node-item">
               <span class="node-lbl">Emisor Cert:</span>
-              <span class="small text-muted">Sin certificado configurado</span>
+              <span class="small text-muted">{% if operacion.firma %}SHA-256: {{ operacion.firma.sha256_certificado }}{% else %}Sin certificado configurado{% endif %}</span>
             </div>
           </div>
         </details>

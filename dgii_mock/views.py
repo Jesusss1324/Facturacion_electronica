@@ -17,7 +17,9 @@ from .service import audit, procesar_recepciones, recibir, respuesta
 @local_only
 @require_GET
 def health(request):
-    return JsonResponse({'servicio': 'entidad-local-ecf', 'firmaImplementada': False})
+    from .security import instance_id
+    return JsonResponse({'servicio': 'entidad-local-ecf', 'firmaImplementada': True,
+                         'validezFiscal': False, 'instancia': instance_id()})
 
 
 @csrf_exempt

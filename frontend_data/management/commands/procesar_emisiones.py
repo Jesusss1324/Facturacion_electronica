@@ -6,7 +6,7 @@ from frontend_data.emission import procesar_pendientes
 
 
 class Command(BaseCommand):
-    help = 'Recupera operaciones, prepara XML y entrega/consulta a la entidad local; no firma.'
+    help = 'Recupera operaciones, prepara y firma XML, y entrega/consulta a la entidad local.'
 
     def add_arguments(self, parser):
         parser.add_argument('--continuo', action='store_true')

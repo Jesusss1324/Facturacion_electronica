@@ -25,6 +25,7 @@
         <strong>{{ user.get_full_name|default:user.get_username }}</strong>
         <span>{{ user.get_rol_display|default:'Usuario' }}</span>
       </div>
+      <a class="topbar-dropdown-item" href="{% url 'usuarios:password' %}">Cambiar mi contraseña</a>
       <form action="{% url 'usuarios:logout' %}" method="post">
         {% csrf_token %}
         <button class="topbar-dropdown-item" type="submit">

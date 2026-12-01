@@ -1,0 +1,49 @@
+{
+  "fecha_corte": "17/11/2026",
+  "informe_referencia": "Informe 2: Actividades y Avance, corte 09/11/2026",
+  "referencia_sha256": "45720fb01ff590a05a62aa90cf226380f6a7e46ecfd3f8b863a39bce38d2e4cb",
+  "secciones": 5,
+  "paginas_informe": 2,
+  "pruebas": 337,
+  "resultado": "OK",
+  "bases_habituales_sin_cambios": true,
+  "revision_visual": "Seis páginas renderizadas revisadas: informe 2, E31 3, E32 1; sin recortes ni superposiciones.",
+  "archivos": {
+    "Informe_3_Avances_y_Evidencias_2026-11-17.pdf": {
+      "bytes": 84289,
+      "sha256": "51de8182e4a349629e56ce66c781e2949ecbe029c4ae211c6b7c0a4f852e8dea"
+    },
+    "evidencia-e31-qr.pdf": {
+      "bytes": 12171,
+      "sha256": "1eb32549ecc95e00310c3c3d2bf5212e2e21b3e0e5e392ad24f12b581e5a987f"
+    },
+    "evidencia-e32-qr.pdf": {
+      "bytes": 8250,
+      "sha256": "5272180f79baa9ccbe083d5fc42208e751aecca97a4c14cac2056fb0d96a5d61"
+    },
+    "evidencia-e31-firmado.xml": {
+      "bytes": 17351,
+      "sha256": "0138f9755637849fea4d0641fbc71beebd308d53dd9108c3c51394f92ab7dc09"
+    },
+    "evidencia-e32-firmado.xml": {
+      "bytes": 3925,
+      "sha256": "e7005e57b577c77dac35e76815e4c0159f2f3496115b8def53f17f8499ed0cad"
+    },
+    "evidencia-e31-qr.json": {
+      "bytes": 4668,
+      "sha256": "e98f353617e951a95a0b978b5497110b40768e1c53294c3a0a9feefcfee1ece4"
+    },
+    "evidencia-e32-qr.json": {
+      "bytes": 4718,
+      "sha256": "d9cf089fff9f970d5d128a280903c031f5f3231350a3997dab23970b2f236c4f"
+    },
+    "resultado-pruebas.json": {
+      "bytes": 1000,
+      "sha256": "6c0d677486058561ff669394ae3c8a5b77a7bf3b58b132d658c7f416d3019c00"
+    },
+    "pruebas-completas.log": {
+      "bytes": 4001,
+      "sha256": "e9c82caf9d40719ada3ae2cded1916524c3f06b816843bd1a15e40395939a1a2"
+    }
+  }
+}

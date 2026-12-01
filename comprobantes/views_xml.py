@@ -7,11 +7,12 @@ from django.shortcuts import render
 from django.views import View
 
 from frontend_data import get_repository
+from .presentation import datos_comprobante, seguimiento
 
 
 
 def construir_xml_factura(factura, cliente, emisor=None) -> str:
-    """Representación XML local, sin firma digital ni certificación fiscal."""
+    """XML guardado de la emisión; historial demo sin certificación fiscal."""
     from django.conf import settings
     if settings.FRONTEND_DATA_BACKEND == 'sqlite':
         operacion = get_repository().get_operacion_factura(factura.id)
@@ -31,7 +32,7 @@ def construir_xml_factura(factura, cliente, emisor=None) -> str:
 
 
 class DocumentoXmlView(LoginRequiredMixin, View):
-    """Pantalla UI-16: Visualizador del XML representativo local, sin firma digital."""
+    """Pantalla UI-16: Visualizador del XML local, firmado si existe la operación preparada."""
     http_method_names = ['get', 'head', 'options']
     template_name = 'comprobantes/xml.html'
 
@@ -39,7 +40,7 @@ class DocumentoXmlView(LoginRequiredMixin, View):
         repository = get_repository()
         try:
             factura = repository.get_factura(pk)
-            cliente = repository.get_cliente(factura.cliente_id)
+            factura, cliente, emisor, operacion = datos_comprobante(repository, factura)
         except KeyError as error:
             raise Http404('Factura o cliente no encontrado.') from error
 
@@ -48,18 +49,14 @@ class DocumentoXmlView(LoginRequiredMixin, View):
         lineas_xml = [(idx + 1, line) for idx, line in enumerate(xml_raw.splitlines())]
         tamano_kb = f'{len(xml_raw.encode("utf-8")) / 1024:.2f}'
 
-        operacion = repository.get_operacion_factura(factura.id)
         # Estado del comprobante
-        simular = None if operacion else (request.GET.get('simular_estado') or request.GET.get('estado'))
-        if simular in {'aprobado', 'rechazado', 'anulado'}:
-            estado = simular
-        else:
-            estado = factura.estado
+        estado = factura.estado
 
         context = {
             'factura': factura,
             'cliente': cliente,
-            'emisor': get_emisor_info(),
+            'emisor': emisor,
+            'operacion': operacion,
             'xml_raw': xml_raw,
             'lineas_xml': lineas_xml,
             'total_lineas': len(lineas_xml),
@@ -68,7 +65,7 @@ class DocumentoXmlView(LoginRequiredMixin, View):
             'es_aprobado': estado == 'aprobado',
             'es_rechazado': estado == 'rechazado',
             'es_anulado': estado == 'anulado',
-            'track_id': factura.track_id_display,
+            'track_id': seguimiento(factura, operacion),
         }
         return render(request, self.template_name, context)
 

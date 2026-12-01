@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -18,13 +19,15 @@ from .entities import LineaFactura
 from .entity_client import finalizar, integrar_pendientes, reclamar_entrega
 from .models import FacturaRegistro, OperacionEmision, SecuenciaLocal
 from .sqlite_repository import SQLiteRepository
+from comprobantes.signature_testing import CertificadosPruebaMixin
 
 
 @override_settings(FRONTEND_DATA_BACKEND='sqlite', LOCAL_ENTITY_ENABLED=True)
-class EntityClientTests(TestCase):
+class EntityClientTests(CertificadosPruebaMixin, AuthenticatedTestCase):
     databases = {'default', 'entidad'}
 
     def setUp(self):
+        super().setUp()
         root = Path(settings.BASE_DIR) / 'tmp'; root.mkdir(exist_ok=True)
         directory = tempfile.TemporaryDirectory(dir=root)
         self.addCleanup(directory.cleanup)
@@ -62,8 +65,8 @@ class EntityClientTests(TestCase):
         self.op.refresh_from_db(); self.assertEqual(self.op.estado, 'recibido')
         self.assertEqual(procesar_recepciones(), 1)
         self.due(); integrar_pendientes()
-        self.op.refresh_from_db(); self.assertEqual(self.op.estado, 'validado_sin_firma')
-        self.assertEqual(self.repo.get_factura(self.factura.id).estado, 'validado')
+        self.op.refresh_from_db(); self.assertEqual(self.op.estado, 'validado_con_firma')
+        self.assertEqual(self.repo.get_factura(self.factura.id).estado, 'firmado_local')
         self.assertEqual(RecepcionLocal.objects.count(), 1)
         self.assertEqual(OperacionEmision.objects.count(), 1)
         self.assertEqual(SecuenciaLocal.objects.get(pk='31').siguiente, self.op.numero+1)
@@ -75,7 +78,7 @@ class EntityClientTests(TestCase):
         self.assertEqual(RecepcionLocal.objects.count(), 1)
         procesar_recepciones()
         self.due(); integrar_pendientes(); self.op.refresh_from_db()
-        self.assertEqual(self.op.estado, 'validado_sin_firma')
+        self.assertEqual(self.op.estado, 'validado_con_firma')
         sends = [call for call in self.transport.call_args_list if len(call.args)>1 and call.args[1] is not None]
         self.assertEqual(len(sends), 1)
 
@@ -108,3 +111,45 @@ class EntityClientTests(TestCase):
         self.op.refresh_from_db()
         self.assertEqual(self.op.estado, 'conflicto')
         self.assertNotEqual(self.repo.get_factura(self.factura.id).estado, 'aprobado')
+
+    @override_settings(DEBUG=True, SESSION_ENGINE='django.contrib.sessions.backends.db')
+    def test_saved_signed_bytes_survive_lost_response_and_missing_private_key(self):
+        from hashlib import sha256
+        raw, digest = self.op.xml, self.op.xml_sha256
+        ConfiguracionEntidad.objects.filter(pk='principal').update(escenario='respuesta_perdida')
+        integrar_pendientes()
+        (self.material_prueba / 'firma' / 'clave.pem').unlink()
+        procesar_recepciones()
+        self.due(); integrar_pendientes()
+        self.op.refresh_from_db()
+        self.assertEqual(self.op.estado, 'validado_con_firma')
+        self.assertEqual(self.op.xml, raw)
+        self.assertEqual(sha256(raw.encode()).hexdigest(), digest)
+        self.assertEqual(RecepcionLocal.objects.get().xml, raw)
+        self.assertEqual(SecuenciaLocal.objects.get(pk='31').siguiente, self.op.numero + 1)
+        self.client.post('/acceso/iniciar-sesion/', {'username': 'user', 'password': '1234'})
+        for vista in ('detalle', 'pdf', 'xml', 'procesamiento'):
+            with self.subTest(vista=vista):
+                response = self.client.get(f'/facturas/{self.factura.id}/{vista}/' if vista != 'detalle' else f'/facturas/{self.factura.id}/')
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, 'Sin firma digital')
+        response = self.client.get(f'/facturas/{self.factura.id}/xml/descargar/')
+        self.assertEqual(response.content, raw.encode('utf-8'))
+
+    def test_legacy_unsigned_prepared_document_is_not_resent_or_resigned(self):
+        self.op.firma = {}
+        self.op.save()
+        raw = self.op.xml
+        self.assertEqual(integrar_pendientes(), 0)
+        self.op.refresh_from_db()
+        self.assertEqual(self.op.estado, 'conflicto')
+        self.assertEqual(self.op.xml, raw)
+        self.assertFalse(RecepcionLocal.objects.exists())
+
+    def test_saved_byte_corruption_stops_before_network(self):
+        self.op.xml += '\n'
+        self.op.save()
+        integrar_pendientes()
+        self.op.refresh_from_db()
+        self.assertEqual(self.op.estado, 'conflicto')
+        self.transport.assert_not_called()

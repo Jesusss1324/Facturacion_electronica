@@ -1,5 +1,6 @@
 from functools import wraps
 import hmac
+from hashlib import sha256
 from ipaddress import ip_address
 from pathlib import Path
 import secrets
@@ -12,6 +13,11 @@ from django.utils.crypto import salted_hmac
 from .models import AdministradorEntidad
 
 SESSION_KEY = 'administrador_entidad'
+
+
+def instance_id():
+    path = Path(settings.DATABASES['entidad']['NAME']).resolve()
+    return sha256(str(path).encode('utf-8')).hexdigest()
 
 
 def token(create=False):

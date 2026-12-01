@@ -57,9 +57,24 @@ class RangoForm(forms.ModelForm):
 
 
 class ConfigForm(forms.ModelForm):
+    rnc_autorizado = forms.CharField(label='RNC/cédula del emisor autorizado en esta entidad local', required=False, max_length=11)
+
     class Meta:
         model = ConfiguracionEntidad
-        fields = ['automatico', 'escenario', 'demora_segundos']
+        fields = ['rnc_autorizado', 'automatico', 'escenario', 'demora_segundos']
+
+    def clean_rnc_autorizado(self):
+        # Compatibilidad con clientes anteriores que sólo envían el escenario.
+        value = self.cleaned_data.get('rnc_autorizado', '') if 'rnc_autorizado' in self.data else self.instance.rnc_autorizado
+        if value and not valida(value):
+            raise ValidationError('Identificación sin formato o dígito de control válido.')
+        return value
+
+    def clean(self):
+        data = super().clean()
+        if data.get('automatico') and not data.get('rnc_autorizado'):
+            self.add_error('rnc_autorizado', 'Configura el emisor antes de activar el procesamiento automático.')
+        return data
 
     def clean_demora_segundos(self):
         value = self.cleaned_data['demora_segundos']

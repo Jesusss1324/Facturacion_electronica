@@ -1,0 +1,16 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/administracion.css' %}">{% endblock %}
+{% block page_title %}Configuración del sistema{% endblock %}
+{% block content %}
+<section class="card admin-card"><h2>Empresa emisora</h2>
+<p>Los cambios se aplican a futuras emisiones. Los comprobantes emitidos conservan su instantánea histórica.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="accion" value="emisor">{{ emisor_form.as_p }}<button class="btn btn-primary" type="submit">Guardar emisor</button></form></section>
+<section class="card admin-card"><h2>Rangos de emisión local</h2><p>Estos rangos son de desarrollo. La entidad tiene su padrón y rangos independientes; revísalos en su panel antes de emitir.</p>
+{% for secuencia, form in secuencias %}<h3>E{{ secuencia.tipo_ecf }}</h3><form method="post">{% csrf_token %}<input type="hidden" name="accion" value="{{ secuencia.tipo_ecf }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Guardar rango E{{ secuencia.tipo_ecf }}</button></form>{% endfor %}</section>
+<section class="card admin-card"><h2>Firma e integración local</h2><p>{{ firma.estado }}</p>
+{% if firma.huella %}<p>Huella SHA-256: <code class="break-anywhere">{{ firma.huella }}</code></p><p>Vence: {{ firma.vencimiento }}</p>{% endif %}
+<p>Entidad: {{ entidad_url }} · Consulta QR: {{ consulta_url }}</p>
+<p>Las claves privadas y contraseñas no se muestran. Para instalar o renovar certificados usa los comandos de firma de la guía del proyecto.</p>
+<a href="{{ local_entity_panel_url }}" target="_blank" rel="noopener">Abrir panel de la entidad</a></section>
+{% endblock %}

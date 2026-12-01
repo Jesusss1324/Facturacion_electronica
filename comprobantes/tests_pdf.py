@@ -1,3 +1,4 @@
+from usuarios.testing import AuthenticatedTestCase
 from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
@@ -14,11 +15,10 @@ from .totales import huella_borrador
 
 @override_settings(
     DEBUG=True,
-    FRONTEND_AUTH_ENABLED=True,
-    SESSION_ENGINE='django.contrib.sessions.backends.signed_cookies',
+    SESSION_ENGINE='django.contrib.sessions.backends.db',
 )
 @override_settings(FRONTEND_DATA_BACKEND="memory")
-class RepresentacionImpresaPdfTests(SimpleTestCase):
+class RepresentacionImpresaPdfTests(AuthenticatedTestCase):
     def test_download_is_a_pdf_attachment_and_unknown_invoice_returns_404(self):
         self.client.post('/acceso/iniciar-sesion/', {'username': 'user', 'password': '1234'})
         response = self.client.get(reverse('comprobantes:descargar_pdf', kwargs={'pk': self.factura.id}))
@@ -77,10 +77,10 @@ class RepresentacionImpresaPdfTests(SimpleTestCase):
         # Contenido fiscal impreso en el papel
         self.assertContains(response, 'REPÚBLICA DOMINICANA')
         self.assertContains(response, 'DATOS DEL RECEPTOR')
-        self.assertContains(response, 'QR ILUSTRATIVO')
+        self.assertContains(response, 'QR NO DISPONIBLE')
         self.assertContains(response, 'CANTIDAD EN LETRAS')
         self.assertContains(response, 'TOTAL FACTURA')
-        self.assertContains(response, 'Página 1 de 1 — Representación Gráfica e-CF')
+        self.assertContains(response, 'El PDF descargado contiene paginación real.')
 
         # Botones de acción
         self.assertContains(response, 'Imprimir')

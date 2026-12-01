@@ -1,0 +1,8 @@
+{% if qr %}
+  <a href="{{ qr.url }}" aria-label="Abrir consulta local del comprobante"><img src="{{ qr.imagen_url }}" width="136" height="136" alt="QR escaneable de consulta local del XML guardado" style="display: block; flex-shrink: 0;"></a>
+{% endif %}
+<div class="qr-info qr-text-block">
+  <strong class="qr-tag qr-heading">{% if qr %}QR DE CONSULTA LOCAL{% else %}QR NO DISPONIBLE{% endif %}</strong>
+  <p class="qr-help qr-desc">{% if qr %}Abrir en el equipo donde corre esta instalación. Comprueba la referencia del XML guardado; sin consulta a DGII.{% else %}Disponible al guardar el XML de una emisión. El historial de demostración no acredita un documento emitido.{% endif %}</p>
+  <span class="qr-security code-font">{% if operacion.firma %}XML firmado con certificado de desarrollo{% else %}Sin firma digital{% endif %}</span>
+</div>

@@ -9,6 +9,7 @@ from lxml import etree
 
 from .identification import valida
 from .models import ContribuyenteLocal, RangoLocal
+from .preset import managed, party_allowed, sequence_allowed
 
 MAX_XML = 1024 * 1024
 XS = {'xs': 'http://www.w3.org/2001/XMLSchema'}
@@ -85,18 +86,18 @@ def validar(root):
     rnc = text('Encabezado/Emisor/RNCEmisor')
     buyer = text('Encabezado/Comprador/RNCComprador')
     add('IDENTIFICACION_EMISOR', valida(rnc), 'Formato y dígito de control del emisor.')
-    emisor = ContribuyenteLocal.objects.filter(identificacion=rnc).first()
-    add('PADRON_EMISOR', bool(emisor and emisor.activo and emisor.emisor),
+    emisor = None if managed() else ContribuyenteLocal.objects.filter(identificacion=rnc).first()
+    add('PADRON_EMISOR', party_allowed(rnc,emitter=True) if managed() else bool(emisor and emisor.activo and emisor.emisor),
         'El emisor debe estar activo y habilitado en el padrón local independiente.')
     norm = lambda s: ' '.join(s.upper().split())
-    add('NOMBRE_EMISOR', bool(emisor and norm(emisor.nombre) == norm(text('Encabezado/Emisor/RazonSocialEmisor'))),
+    add('NOMBRE_EMISOR', bool(text('Encabezado/Emisor/RazonSocialEmisor')) if managed() else bool(emisor and norm(emisor.nombre) == norm(text('Encabezado/Emisor/RazonSocialEmisor'))),
         'La razón social debe coincidir con el padrón local.')
     if buyer:
         add('IDENTIFICACION_RECEPTOR', valida(buyer), 'Formato y dígito de control del receptor.')
-        receptor = ContribuyenteLocal.objects.filter(identificacion=buyer).first()
-        add('PADRON_RECEPTOR', bool(receptor and receptor.activo and (tipo != '31' or receptor.receptor_credito)),
+        receptor = None if managed() else ContribuyenteLocal.objects.filter(identificacion=buyer).first()
+        add('PADRON_RECEPTOR', party_allowed(buyer,credit=tipo=='31') if managed() else bool(receptor and receptor.activo and (tipo != '31' or receptor.receptor_credito)),
             'Receptor identificado activo y, para E31, habilitado para crédito en este padrón local.')
-        add('NOMBRE_RECEPTOR', bool(receptor and norm(receptor.nombre) == norm(text('Encabezado/Comprador/RazonSocialComprador'))),
+        add('NOMBRE_RECEPTOR', bool(text('Encabezado/Comprador/RazonSocialComprador')) if managed() else bool(receptor and norm(receptor.nombre) == norm(text('Encabezado/Comprador/RazonSocialComprador'))),
             'El nombre del receptor debe coincidir con el padrón local.')
     try:
         total = Decimal(text('Encabezado/Totales/MontoTotal'))
@@ -110,12 +111,12 @@ def validar(root):
         fecha = datetime.strptime(text('Encabezado/Emisor/FechaEmision'), '%d-%m-%Y').date()
         add('FECHA', fecha <= timezone.localdate() + timedelta(days=1), 'Fecha de calendario válida; máximo un día futuro (política local).')
         numero = int(encf[3:])
-        rango = RangoLocal.objects.filter(emisor__identificacion=rnc, tipo=tipo, activo=True,
+        rango = None if managed() else RangoLocal.objects.filter(emisor__identificacion=rnc, tipo=tipo, activo=True,
             desde__lte=numero, hasta__gte=numero, vencimiento__gte=timezone.localdate()).first()
-        add('RANGO', bool(rango and fecha <= rango.vencimiento), 'Número dentro de un rango local activo y vigente.')
+        add('RANGO', sequence_allowed(tipo,numero,fecha) if managed() else bool(rango and fecha <= rango.vencimiento), 'Número dentro de un rango local activo y vigente.')
         if tipo == '31':
             declarada = datetime.strptime(text('Encabezado/IdDoc/FechaVencimientoSecuencia'), '%d-%m-%Y').date()
-            add('VENCIMIENTO_RANGO', bool(rango and declarada == rango.vencimiento), 'Vencimiento E31 coincide con el rango local asignado.')
+            add('VENCIMIENTO_RANGO', sequence_allowed(tipo,numero,fecha,declarada) if managed() else bool(rango and declarada == rango.vencimiento), 'Vencimiento compatible con el perfil.' if managed() else 'Vencimiento E31 coincide con el rango local asignado.')
         if text('Encabezado/IdDoc/TipoPago') == '2':
             limite = datetime.strptime(text('Encabezado/IdDoc/FechaLimitePago'), '%d-%m-%Y').date()
             add('PAGO_CREDITO', limite >= fecha, 'El vencimiento del crédito no es anterior a la emisión.')
@@ -159,6 +160,11 @@ def validar(root):
     except (InvalidOperation, ValueError, TypeError):
         add('CALCULOS', False, 'Importes no válidos para realizar los cálculos.')
     from comprobantes.signature import verificar_xml
+    if managed():
+        for check in checks:
+            if check['codigo'] in {'PADRON_EMISOR','PADRON_RECEPTOR','NOMBRE_EMISOR','NOMBRE_RECEPTOR','RANGO','VENCIMIENTO_RANGO'}:
+                check['origen']='mock preconfigurado'
+                check['detalle']='Regla fija del simulador; sin administración del padrón ni consulta real a DGII.'
     try:
         firma = verificar_xml(etree.tostring(root))
         add('FIRMA', True, 'Firma RSA-SHA256 íntegra, certificado vigente y registrado en confianza local. SHA256=' + firma['sha256_certificado'], 'XML-DSig y confianza local')

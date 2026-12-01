@@ -89,6 +89,8 @@ def run_service(root, role, app_port, entity_port, parent_pid, run_id):
         from dgii_mock.runtime import ejecutar as work
         entity_token(create=True)
     else:
+        from frontend_data.installation import prepare_existing_company
+        prepare_existing_company()
         from frontend_data.worker import ejecutar as work
     connections.close_all()
     application = WhiteNoise(get_wsgi_application(), root=str(settings.STATIC_ROOT), prefix='/static/')

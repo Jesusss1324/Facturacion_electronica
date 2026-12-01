@@ -7,7 +7,7 @@ import secrets
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect
 from django.utils.crypto import salted_hmac
 from .models import AdministradorEntidad
@@ -36,6 +36,8 @@ def token(create=False):
 def local_only(view):
     @wraps(view)
     def wrapped(request, *args, **kwargs):
+        if request.path.startswith('/entidad') and not getattr(settings, 'LOCAL_ENTITY_ADMIN_ENABLED', False):
+            raise Http404()
         try:
             local = ip_address(request.META.get('REMOTE_ADDR', '')).is_loopback
         except ValueError:

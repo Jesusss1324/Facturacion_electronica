@@ -124,7 +124,7 @@ def main():
     try:
         run_setup('instalacion.log')
         assert sha256(executable.read_bytes()).hexdigest()==sha256((ROOT/'dist/Facturacion.exe').read_bytes()).hexdigest()
-        assert registry(identifier)['DisplayVersion']=='1.0.0'
+        assert registry(identifier)['DisplayVersion']=='1.1.0'
         check_shortcuts(paths,executable)
         record('Instalación por usuario y accesos directos de escritorio/Inicio con destino correcto')
         subprocess.run([sys.executable,str(ROOT/'scripts/smoke_windows.py'),'--exe',str(executable)],check=True,timeout=360)
@@ -141,9 +141,9 @@ def main():
         record('Impide actualizar mientras el programa está abierto, sin terminar sus servicios')
         stop()
         before=fingerprint(data_root)
-        build(app_version='1.0.1',output=output,identifier=identifier,shortcut=shortcut,install_dir=installed)
+        build(app_version='1.1.1',output=output,identifier=identifier,shortcut=shortcut,install_dir=installed)
         run_setup('actualizacion.log')
-        assert registry(identifier)['DisplayVersion']=='1.0.1'
+        assert registry(identifier)['DisplayVersion']=='1.1.1'
         assert fingerprint(data_root)==before
         check_shortcuts(paths,executable)
         record('Actualización conserva las dos bases, usuarios, XML, secuencias y certificados')

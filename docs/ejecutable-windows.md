@@ -8,13 +8,13 @@ Python 3.14. El equipo de destino no necesita instalar Python ni abrir una termi
 ## Uso
 
 1. Copiar `Facturacion.exe` a la ubicación elegida y abrirlo con doble clic.
-2. Esperar a que la ventana indique que ambos servicios están disponibles. Se abre
+2. Esperar a que la ventana indique que el sistema está listo para usar. Se abre
    el navegador en `http://127.0.0.1:8000/acceso/iniciar-sesion/`.
 3. En una instalación nueva, configurar el primer administrador y la empresa.
-4. Pulsar **Crear certificado local** para generar la clave de desarrollo y registrar
-   su certificado público en la entidad. No se sobrescriben certificados existentes.
-5. Abrir la entidad desde la ventana, crear su administrador independiente y
-   configurar padrón, RNC autorizado y rangos. Configurar las secuencias en facturación.
+4. Guardar los datos de la empresa. La firma, la confianza y la numeración de pruebas
+   se preparan automáticamente; se conservan certificados y contadores existentes.
+5. Registrar clientes y emitir desde facturación. El mock tiene reglas y casos fijos,
+   sin panel administrativo ni configuración accesible para el usuario.
 6. Usar **Cerrar todo** o cerrar la ventana del lanzador para detener ambos servicios.
    Cerrar sólo el navegador mantiene los servicios funcionando.
 

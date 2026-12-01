@@ -1,10 +1,18 @@
 # Entidad local E31/E32
 
+Desde la versión 1.1 el producto utiliza el [mock interno preconfigurado](mock-interno.md).
+El usuario no administra esta entidad ni crea un segundo administrador. Los apartados
+técnicos de panel, padrón y escenarios que siguen describen el perfil de diagnóstico
+para desarrollo y pruebas, no el flujo de la aplicación instalada.
+
 Recreación educativa del receptor y validador de documentos, sin conexión al padrón ni a los servicios de la DGII. No certifica contribuyentes ni concede validez fiscal. Los datos con dígito de control válido son ejemplos sintéticos, no identidades verificadas ante la administración.
 
 ## Arranque y acceso
 
-El arranque normal de `manage.py runserver` inicia un segundo servidor, sólo en `127.0.0.1:8001`, con `facturacion_ecf.entity_settings`. El acceso al panel es `http://127.0.0.1:8001/entidad/`, también enlazado desde el menú de facturación. La primera visita permite crear el administrador; no hay usuario/contraseña predeterminados. Después de ese registro la configuración inicial queda cerrada. El inicio de sesión de facturación no da acceso a este panel.
+El arranque inicia un segundo servidor, sólo en `127.0.0.1:8001`. Su panel responde 404
+en el producto. En el perfil explícito de diagnóstico se puede abrir manualmente
+`http://127.0.0.1:8001/entidad/` para las pruebas técnicas históricas. No se enlaza desde
+la aplicación de facturación.
 
 La entidad guarda sus datos en `entidad.sqlite3`; un router impide crear o consultar sus tablas nuevas en `db.sqlite3`. Tiene su propio padrón, rangos, recepción, configuración, auditoría y credenciales. El padrón inicial se carga una vez desde el conjunto demo versionado. Cambiar un cliente de facturación no actualiza este padrón. Los modelos antiguos `ColaContingencia`/`LogTransaccion` se conservan en la base de facturación y no se usan como autoridad.
 

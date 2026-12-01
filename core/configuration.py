@@ -4,11 +4,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import logging
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from django import forms
 from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
@@ -82,9 +84,11 @@ def estado_firma(rnc):
         cert = x509.load_pem_x509_certificate((root/'certificado.pem').read_bytes())
         info = {'huella': cert.fingerprint(hashes.SHA256()).hex(), 'vencimiento': cert.not_valid_after_utc}
         comprobar_certificado(cert, rnc)
+        info['valido'] = True
         info['estado'] = 'Certificado público vigente para el emisor.'
         if not all((root/name).is_file() for name in ('clave.pem', 'clave.password')):
             info['estado'] = 'Falta material privado de firma.'
+            info['valido'] = False
         return info
     except (OSError, ValueError) as error:
         return {'estado': 'Certificado ausente o inválido. Revisa la instalación de firma.'}
@@ -92,13 +96,23 @@ def estado_firma(rnc):
 
 @require_http_methods(['GET', 'POST'])
 def configuracion(request):
+    managed = getattr(settings,'LOCAL_ENTITY_MANAGED',True)
+    if request.method=='POST' and managed and request.POST.get('accion') in {'31','32'}:
+        raise PermissionDenied('La numeración de demostración se gestiona automáticamente.')
+    def prepare_saved_company():
+        from frontend_data.installation import prepare_company
+        try:
+            prepare_company()
+        except Exception:
+            logging.getLogger(__name__).exception('No se pudo preparar la empresa guardada.')
+            messages.error(request,'La empresa quedó guardada, pero su preparación no pudo completarse. Vuelve a guardar para reintentarlo; los datos existentes se conservan.')
     with transaction.atomic():
         config = ConfiguracionEmisor.objects.select_for_update().get(pk='principal')
         sequences = list(SecuenciaLocal.objects.select_for_update().order_by('tipo_ecf'))
         action = request.POST.get('accion')
         emitter_form = EmisorForm(request.POST if request.method == 'POST' and action == 'emisor' else None,
             initial={**config.datos, 'revision': revision(config.datos)})
-        sequence_forms = [(seq, SecuenciaForm(request.POST if request.method == 'POST' and action == seq.tipo_ecf else None,
+        sequence_forms = [] if managed else [(seq, SecuenciaForm(request.POST if request.method == 'POST' and action == seq.tipo_ecf else None,
             prefix='e'+seq.tipo_ecf, initial={**datos_secuencia(seq), 'revision': revision(datos_secuencia(seq))})) for seq in sequences]
         if request.method == 'POST':
             if action == 'emisor' and emitter_form.is_valid():
@@ -112,8 +126,10 @@ def configuracion(request):
                     old = config.datos
                     config.datos = {**old, **data}
                     config.save(update_fields=['datos'])
+                    if managed:
+                        transaction.on_commit(prepare_saved_company)
                     registrar(request, 'Configuración del emisor actualizada', cambios={'antes': old, 'despues': config.datos})
-                    messages.success(request, 'Emisor actualizado. Los documentos emitidos conservan sus datos históricos.')
+                    messages.success(request, 'Datos de la empresa guardados. La preparación para emitir es automática.' if managed else 'Emisor actualizado. Los documentos emitidos conservan sus datos históricos.')
                     return redirect('core:configuracion')
             elif action in {'31', '32'}:
                 for seq, form in sequence_forms:
@@ -141,6 +157,8 @@ def configuracion(request):
                             {'antes': {k:str(v) for k,v in old.items()}, 'despues': {k:str(v) for k,v in data.items()}})
                         messages.success(request, 'Rango local actualizado. Revisa también el rango independiente de la entidad.')
                         return redirect('core:configuracion')
+    from frontend_data.installation import company_configured
     return render(request, 'core/configuracion.html', {'emisor_form': emitter_form, 'secuencias': sequence_forms,
+        'mock_interno':managed,'empresa_configurada':company_configured(config.datos),
         'firma': estado_firma(config.datos['rnc_raw']), 'entidad_url': settings.LOCAL_ENTITY_URL,
         'consulta_url': settings.LOCAL_VERIFICATION_BASE_URL})

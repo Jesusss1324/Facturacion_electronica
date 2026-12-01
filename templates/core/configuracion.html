@@ -3,14 +3,22 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/administracion.css' %}">{% endblock %}
 {% block page_title %}Configuración del sistema{% endblock %}
 {% block content %}
-<section class="card admin-card"><h2>Empresa emisora</h2>
+<section class="card admin-card"><h2>Datos de tu empresa</h2>
+{% if mock_interno %}<p>Completa estos datos para comenzar. La firma y la numeración de pruebas se preparan automáticamente; no necesitas configurar ningún servicio adicional.</p>{% endif %}
 <p>Los cambios se aplican a futuras emisiones. Los comprobantes emitidos conservan su instantánea histórica.</p>
 <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="emisor">{{ emisor_form.as_p }}<button class="btn btn-primary" type="submit">Guardar emisor</button></form></section>
-<section class="card admin-card"><h2>Rangos de emisión local</h2><p>Estos rangos son de desarrollo. La entidad tiene su padrón y rangos independientes; revísalos en su panel antes de emitir.</p>
+{% if not mock_interno %}<section class="card admin-card"><h2>Rangos de emisión local</h2><p>Perfil técnico de diagnóstico.</p>
 {% for secuencia, form in secuencias %}<h3>E{{ secuencia.tipo_ecf }}</h3><form method="post">{% csrf_token %}<input type="hidden" name="accion" value="{{ secuencia.tipo_ecf }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Guardar rango E{{ secuencia.tipo_ecf }}</button></form>{% endfor %}</section>
-<section class="card admin-card"><h2>Firma e integración local</h2><p>{{ firma.estado }}</p>
+{% endif %}
+{% if mock_interno %}
+<section class="card admin-card"><h2>Estado del sistema</h2>
+{% if empresa_configurada and firma.valido %}<p>Tu empresa está lista para emitir comprobantes de prueba.</p>
+{% elif empresa_configurada %}<p>Vuelve a guardar los datos de la empresa para completar la preparación automática.</p>
+{% else %}<p>Guarda los datos de tu empresa para comenzar.</p>{% endif %}
+<p>El servicio simulado ya incluye sus reglas y casos de prueba. Se gestiona internamente.</p></section>
+{% else %}<section class="card admin-card"><h2>Firma e integración local</h2><p>{{ firma.estado }}</p>
 {% if firma.huella %}<p>Huella SHA-256: <code class="break-anywhere">{{ firma.huella }}</code></p><p>Vence: {{ firma.vencimiento }}</p>{% endif %}
 <p>Entidad: {{ entidad_url }} · Consulta QR: {{ consulta_url }}</p>
 <p>Las claves privadas y contraseñas no se muestran. Para instalar o renovar certificados usa los comandos de firma de la guía del proyecto.</p>
-<a href="{{ local_entity_panel_url }}" target="_blank" rel="noopener">Abrir panel de la entidad</a></section>
+</section>{% endif %}
 {% endblock %}

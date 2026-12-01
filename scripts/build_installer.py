@@ -22,7 +22,7 @@ def compiler_path():
     raise SystemExit('Falta el compilador Inno Setup. Ejecuta scripts/prepare_installer_tools.ps1 o define INNO_ISCC.')
 
 
-def build(*, app_version='1.0.0', output=None, identifier=None, shortcut=None, install_dir=None):
+def build(*, app_version='1.1.0', output=None, identifier=None, shortcut=None, install_dir=None):
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:\.\d+)?', app_version):
         raise ValueError('Indica una versión numérica, por ejemplo 1.0.0.')
     exe = ROOT / 'dist/Facturacion.exe'
@@ -52,6 +52,6 @@ def build(*, app_version='1.0.0', output=None, identifier=None, shortcut=None, i
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('--version',default='1.0.0')
+    parser.add_argument('--version',default='1.1.0')
     args=parser.parse_args()
     build(app_version=args.version)

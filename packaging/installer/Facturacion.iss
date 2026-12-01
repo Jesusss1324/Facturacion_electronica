@@ -1,6 +1,6 @@
 ; Compilar con scripts/build_installer.py. El programa y los datos tienen rutas separadas.
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef ProjectRoot
   #define ProjectRoot "..\.."
@@ -59,7 +59,7 @@ AllowUNCPath=no
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Messages]
-WelcomeLabel2=Este asistente instalará Facturación Electrónica en tu equipo.%n%nIncluye facturación, entidad local y sus trabajadores. No necesitas instalar Python ni descargar componentes adicionales.%n%nCierra el programa antes de actualizarlo. Los datos se conservan por separado.
+WelcomeLabel2=Este asistente instalará Facturación Electrónica en tu equipo.%n%nIncluye el sistema completo, con simulación interna preconfigurada. No necesitas instalar Python ni descargar componentes adicionales.%n%nCierra el programa antes de actualizarlo. Los datos se conservan por separado.
 FinishedLabel=La instalación ha finalizado. Puedes abrir el programa desde el acceso directo del escritorio o el menú Inicio.
 ConfirmUninstall=¿Deseas desinstalar el programa Facturación Electrónica?%n%nLas bases de datos, usuarios, certificados y respaldos se conservarán en tu carpeta de datos.
 

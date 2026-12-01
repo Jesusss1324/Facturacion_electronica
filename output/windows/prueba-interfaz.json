@@ -1,6 +1,12 @@
 {
-  "ventana": "Revisada visualmente mediante Computer Use, controles completos y sin recortes",
-  "estado_visible": "Facturación y entidad local disponibles.",
-  "cierre": "La ventana se cerró durante la revisión; ambos servicios registraron cierre normal y sus puertos quedaron libres.",
-  "instalacion_temporal": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-hwq5yqt4"
+  "version": "1.1.0",
+  "ejecutable_sha256": "02f04e4fb020cf7e9f9eee5ae2f49cf7a09f7f1504ceb4351b197b4d330d1ff5",
+  "verificacion": "Ventana simplificada iniciada y cerrada correctamente con ambos servicios.",
+  "controles": [
+    "Abrir facturación",
+    "Abrir carpeta de datos",
+    "Cerrar todo"
+  ],
+  "mock": "Sin acceso ni configuración administrativa en el producto.",
+  "instalacion_temporal": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-jwdtitqw"
 }

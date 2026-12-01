@@ -181,7 +181,7 @@ class Instalacion:
             LOCAL_ENTITY_URL=self.relay.url, LOCAL_ENTITY_TOKEN_FILE=str(self.root / 'api.key'),
             LOCAL_XML_SIGNING_DIR=str(self.root / 'firma'), LOCAL_XML_TRUST_DIR=str(self.root / 'confianza'),
             LOCAL_VERIFICATION_BASE_URL=f'http://127.0.0.1:{self.app_port}',
-            NO_PROXY='127.0.0.1,localhost', PYTHONUTF8='1', PYTHONUNBUFFERED='1')
+            NO_PROXY='127.0.0.1,localhost', PYTHONUTF8='1', PYTHONUNBUFFERED='1', FACTURACION_DIAGNOSTICO_MOCK='1')
         self.env.pop('RUN_MAIN', None)
         setup = '''
 import django

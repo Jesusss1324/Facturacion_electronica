@@ -12,6 +12,9 @@ La información se guarda en:
   %LOCALAPPDATA%\FacturacionElectronica
 
 Una instalación nueva inicia sin cuentas ni información comercial de demostración.
+La configuración inicial consiste en crear tu administrador y guardar los datos
+de tu empresa. La firma y la numeración de pruebas se preparan automáticamente.
+El servicio simulado incluye sus reglas y casos de prueba y no requiere administración.
 Actualizar o desinstalar el programa no borra las bases, certificados ni respaldos.
 Para actualizar, cierra primero la ventana del programa mediante «Cerrar todo».
 

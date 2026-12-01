@@ -21,6 +21,13 @@ class InicioSesionView(LoginView):
     authentication_form = InicioSesionForm
     redirect_authenticated_user = True
 
+    def get_success_url(self):
+        from django.conf import settings
+        from frontend_data.installation import company_configured
+        if getattr(settings,'LOCAL_ENTITY_MANAGED',True) and not company_configured():
+            return str(reverse_lazy('core:configuracion'))
+        return super().get_success_url()
+
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(**kwargs), 'sin_usuarios': not Usuario.objects.exists()}
 

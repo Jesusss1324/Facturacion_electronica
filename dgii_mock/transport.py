@@ -42,4 +42,8 @@ def enviar(xml):
 
 
 def consultar(encf):
-    return solicitud('/api/consulta/?' + urlencode({'encf': encf}))
+    query={'encf':encf}
+    if getattr(settings,'LOCAL_ENTITY_MANAGED',True):
+        from frontend_data.configuration import get_emisor_info
+        query['rnc']=get_emisor_info()['rnc_raw']
+    return solicitud('/api/consulta/?' + urlencode(query))

@@ -116,35 +116,35 @@ def main():
         assert web.get('/acceso/iniciar-sesion/').status == 200
         assert web.get('/static/css/global.css').status == 200
         assert web.get('/static/admin/css/base.css').status == 200
-        assert Http(data['entidad']).get('/entidad/configurar/').status == 200
+        for path in ('/entidad/','/entidad/configurar/','/entidad/padron/nuevo/','/entidad/rangos/nuevo/'):
+            assert Http(data['entidad']).get(path).status == 404
         assert web.post('/_desktop/shutdown', {}, csrf=False).status == 403
-        record('Plantillas, CSS del sistema y Django admin, y protección del cierre')
+        record('Plantillas y CSS completos; administración del mock inaccesible')
         assert web.get('/acceso/configurar/').status == 200
         assert web.post('/acceso/configurar/', {'username':'operador-prueba', 'first_name':'Prueba',
             'password1':'Prueba-Ejecutable!2038-segura', 'password2':'Prueba-Ejecutable!2038-segura'}).status == 302
         assert web.get('/inicio/').status == 200
         record('Primer administrador y autenticación HTTP con CSRF real')
-        # Fixture comercial aislada; la aplicación probada sigue siendo el EXE.
+        # Configuración real por HTTP: únicamente empresa y clientes de facturación.
         correction = json.loads((ROOT / 'frontend_data/migrations/demo_v2_correcciones.json').read_text())
         rnc = correction['emisor']['nuevo']
         emisor = json.loads((ROOT / 'frontend_data/migrations/emisor_v1.json').read_text(encoding='utf-8'))
         emisor.update(rnc_raw=rnc, rnc=rnc, razon_social='Empresa de prueba del ejecutable', autorizacion='Entorno local de prueba')
-        ConfiguracionEmisor.objects.filter(pk='principal').update(datos=emisor)
-        vencimiento = date(date.today().year + 1, 12, 31)
-        SecuenciaLocal.objects.update(activa=True, vencimiento=vencimiento)
+        page=web.get('/configuracion/')
+        assert page.status==200 and b'Guardar rango' not in page.body and b':8001/entidad/' not in page.body
+        fields={**emisor,'accion':'emisor','revision':Inputs(page.body).values['revision']}
+        assert web.post('/configuracion/',fields).status==302
+        assert (root/'firma/certificado.pem').is_file() and list((root/'confianza').glob('*.pem'))
+        assert all(s.activa for s in SecuenciaLocal.objects.all())
+        assert web.post('/configuracion/',{'accion':'31','e31-siguiente':'1'}).status==403
         for i, tipo in enumerate(('RNC', 'CEDULA'), 1):
             ident = correction['clientes'][i-1]['nuevo']
-            ClienteRegistro.objects.create(id=i, nombre=f'Cliente de prueba {i}', identificacion=ident,
-                tipo_identificacion=tipo, telefono='', direccion='Dirección de prueba', email='', fecha_registro=timezone.now())
-            ContribuyenteLocal.objects.create(identificacion=ident, nombre=f'Cliente de prueba {i}')
-        enterprise = ContribuyenteLocal.objects.create(identificacion=rnc, nombre=emisor['razon_social'], emisor=True)
-        for tipo in ('31', '32'):
-            RangoLocal.objects.create(emisor=enterprise, tipo=tipo, desde=1, hasta=9999999999, vencimiento=vencimiento)
-        ConfiguracionEntidad.objects.filter(pk='principal').update(rnc_autorizado=rnc, automatico=True)
+            assert web.get('/clientes/nuevo/').status==200
+            assert web.post('/clientes/nuevo/',{'tipo_identificacion':tipo,'identificacion':ident,
+                'nombre':f'Cliente de prueba {i}','direccion':'Dirección de prueba'}).status==302
+        assert not ContribuyenteLocal.objects.exists() and not RangoLocal.objects.exists()
         connections.close_all()
-        result = subprocess.run(command + common + ['--manage', 'crear_certificado_desarrollo', '--confiar-en-entidad'], timeout=60, **flags)
-        assert result.returncode == 0, f'No se pudo crear el certificado: {root / "logs/herramientas.log"}'
-        record('Creación de certificado y confianza desde el propio ejecutable')
+        record('Guardar empresa prepara firma, confianza y numeración sin configurar el mock')
         invoices = []
         for tipo in ('31', '32'):
             assert web.get('/facturas/nueva/tipo/').status == 200

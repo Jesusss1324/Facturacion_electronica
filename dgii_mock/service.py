@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from .models import AuditoriaEntidad, ConfiguracionEntidad, RecepcionLocal
 from .validation import analizar, validar
+from .preset import managed, policy
 
 
 def audit(actor, accion, detalle='', recepcion=None):
@@ -15,7 +16,7 @@ def audit(actor, accion, detalle='', recepcion=None):
 
 @transaction.atomic(using='entidad')
 def recibir(raw):
-    config = ConfiguracionEntidad.objects.get(pk='principal')
+    config = policy()
     if config.escenario == 'indisponible':
         audit('api', 'servicio_indisponible')
         return {'error': 'Servicio local temporalmente no disponible.'}, 503
@@ -31,7 +32,7 @@ def recibir(raw):
     except (ValueError, UnicodeError) as error:
         audit('api', 'documento_no_recibido', f'{error} SHA256={digest}')
         return {'error': str(error)}, 400
-    if rnc != config.rnc_autorizado:
+    if not managed() and rnc != config.rnc_autorizado:
         audit('api', 'emisor_no_autorizado', f'{rnc} {encf} SHA256={digest}')
         return {'error': 'La credencial de esta instalación no autoriza ese emisor.'}, 403
     previous = RecepcionLocal.objects.filter(emisor=rnc, encf=encf).first()
@@ -58,7 +59,7 @@ def respuesta(receipt):
 
 @transaction.atomic(using='entidad')
 def procesar_recepciones(manual=False, track_id=None):
-    config = ConfiguracionEntidad.objects.get(pk='principal')
+    config = policy()
     if not manual and (not config.automatico or config.escenario == 'indisponible'):
         return 0
     qs = RecepcionLocal.objects.filter(estado='recibido').order_by('recibida')

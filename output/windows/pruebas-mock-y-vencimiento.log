@@ -1,0 +1,19 @@
+Creating test database for alias 'default'...
+
+Creating test database for alias 'entidad'...
+
+.......Method Not Allowed (GET): /facturas/129/operacion/reanudar/
+Forbidden (CSRF cookie not set.): /acceso/iniciar-sesion/
+Forbidden (CSRF cookie not set.): /facturas/129/operacion/reanudar/
+...........
+----------------------------------------------------------------------
+Ran 18 tests in 17.737s
+
+OK
+Destroying test database for alias 'default'...
+
+Destroying test database for alias 'entidad'...
+
+Found 18 test(s).
+System check identified no issues (0 silenced).
+Documentos preparados: 1

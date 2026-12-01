@@ -7,7 +7,7 @@ resources = root / 'build' / 'desktop' / 'resources'
 apps = ['facturacion_ecf', 'frontend_data', 'usuarios', 'clientes', 'emisores', 'comprobantes', 'bitacora', 'core', 'dgii_mock', 'desktop']
 
 def runtime_module(name):
-    return not any(part.startswith('test') or part in ('e2e_support', 'fixtures', 'pdf_testing', 'signature_testing')
+    return not any(part.startswith('test') or part in ('e2e_support', 'fixtures', 'pdf_testing', 'signature_testing', 'diagnostic_settings')
                    for part in name.split('.'))
 
 datas = [(str(root / 'templates'), 'templates'),
@@ -16,7 +16,7 @@ datas = [(str(root / 'templates'), 'templates'),
 hiddenimports = ['tkinter', 'tkinter.ttk', 'tkinter.messagebox', 'waitress', 'whitenoise']
 for app in apps:
     hiddenimports += collect_submodules(app, filter=runtime_module)
-    datas += collect_data_files(app, include_py_files=True, includes=['templates/**', 'schemas/**', 'migrations/**'])
+    datas += collect_data_files(app, include_py_files=True, includes=['templates/**', 'schemas/**', 'migrations/**', 'fixtures/**'])
 datas += collect_data_files('signxml')
 hiddenimports += collect_submodules('reportlab.graphics.barcode')
 hiddenimports += collect_submodules('reportlab.pdfbase')

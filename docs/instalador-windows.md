@@ -13,8 +13,8 @@ El asistente está en español y se instala para el usuario actual.
    y el menú Inicio. El asistente permite abrir el programa al finalizar.
 4. El programa arranca facturación, la entidad local y sus trabajadores; abre el
    navegador cuando ambos servicios están disponibles.
-5. Si la carpeta de datos es nueva, configurar administrador, empresa, certificado,
-   padrón y rangos según la [guía del ejecutable](ejecutable-windows.md).
+5. Si la carpeta de datos es nueva, crear el administrador y guardar los datos de la
+   empresa. El resto de la preparación es automática, según la [guía del ejecutable](ejecutable-windows.md).
 
 La instalación mantiene las funciones existentes: clientes, borradores y E31/E32,
 usuarios y permisos, configuración, bitácora, firma local, XML, PDF, QR, entidad
@@ -47,7 +47,7 @@ Desde la raíz del proyecto, en PowerShell:
 .\.venv\Scripts\python.exe -m unittest desktop.tests -v
 .\.venv\Scripts\python.exe scripts/build_windows.py
 .\scripts\prepare_installer_tools.ps1
-.\.venv\Scripts\python.exe scripts/build_installer.py --version 1.0.0
+.\.venv\Scripts\python.exe scripts/build_installer.py --version 1.1.0
 ```
 
 `prepare_installer_tools.ps1` descarga Inno Setup 7.1.1 desde su publicación oficial,

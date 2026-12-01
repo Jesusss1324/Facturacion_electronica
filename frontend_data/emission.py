@@ -31,6 +31,10 @@ def evento(op, nombre, detalle='', usuario=None):
 
 @transaction.atomic
 def reservar_emision(repo, borrador_id, huella, usuario=None):
+    from django.conf import settings
+    from .installation import company_configured
+    if getattr(settings,'LOCAL_ENTITY_MANAGED',True) and not company_configured():
+        raise ValueError('Completa los datos de tu empresa en Configuración antes de emitir.')
     from comprobantes.totales import huella_borrador, revisar_borrador
     if not borrador_id:
         raise ValueError('Selecciona un borrador válido.')

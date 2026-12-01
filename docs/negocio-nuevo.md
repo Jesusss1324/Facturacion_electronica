@@ -8,13 +8,12 @@ Se conservan esquema, migraciones, marcas que impiden recargar el demo, claves t
 
 ## Configuración inicial
 
-1. Arranca `python manage.py runserver` y crea el primer administrador de facturación.
-2. En Configuración introduce los datos reales del negocio, incluida la identificación y razón social.
-3. Crea el certificado de desarrollo de esa empresa y registra su confianza mediante `crear_certificado_desarrollo --confiar-en-entidad`.
-4. Crea el administrador independiente del mock. En su configuración introduce el RNC autorizado; registra el emisor y los receptores en su padrón y asigna los rangos E31/E32.
-5. Configura y activa las secuencias de facturación con vencimiento y límites compatibles con el mock. Activa el procesamiento de la entidad cuando corresponda.
+Desde la versión 1.1, el usuario sólo crea el primer administrador y guarda los datos
+de su empresa. La firma y la numeración de demostración se preparan automáticamente.
+El mock incluye reglas y casos predefinidos, sin administrador ni padrón editable por
+el usuario. Los clientes se registran únicamente en facturación.
 
-Las identificaciones y nombres deben concordar entre ambas aplicaciones. Estos son certificados y rangos locales de desarrollo; no otorgan habilitación oficial DGII.
+Los certificados y rangos son de demostración y no otorgan habilitación oficial DGII.
 
 ## Resguardos
 

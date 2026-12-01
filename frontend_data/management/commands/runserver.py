@@ -15,6 +15,8 @@ class Command(StaticRunserver):
             iniciar_servidor()
         from django.db import connection
         if 'frontend_data_operacionemision' in connection.introspection.table_names():
+            from frontend_data.installation import prepare_existing_company
+            prepare_existing_company()
             from frontend_data.emission import procesar_pendientes
             procesar_pendientes()
             from frontend_data.worker import ejecutar

@@ -1,12 +1,12 @@
 {
   "resultado": "correcto",
-  "comando": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\instalador-prueba-ipr_gsb_\\Programa instalado\\Facturacion.exe",
-  "instalacion_temporal": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-90qhffe4",
+  "comando": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\instalador-prueba-8dyghxn7\\Programa instalado\\Facturacion.exe",
+  "instalacion_temporal": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-okn4ty8x",
   "comprobaciones": [
     "Instalación nueva sin clientes, facturas, cuentas ni padrón de demostración",
-    "Plantillas, CSS del sistema y Django admin, y protección del cierre",
+    "Plantillas y CSS completos; administración del mock inaccesible",
     "Primer administrador y autenticación HTTP con CSRF real",
-    "Creación de certificado y confianza desde el propio ejecutable",
+    "Guardar empresa prepara firma, confianza y numeración sin configurar el mock",
     "E31: emisión HTTP, firma/XSD, validación local, descarga XML/PDF y consulta QR",
     "E32: emisión HTTP, firma/XSD, validación local, descarga XML/PDF y consulta QR",
     "Segunda apertura reutiliza la instalación sin crear servicios duplicados",
@@ -16,6 +16,6 @@
     "Cierre inesperado del supervisor también detiene ambos servicios",
     "Respaldo cifrado y verificación desde el ejecutable"
   ],
-  "ejecutable_sha256": "739e8b7685dcc22faaff4c2314c209f2d1246055e8fe9905a622b189156e1b12",
-  "ejecutable_bytes": 37274844
+  "ejecutable_sha256": "02f04e4fb020cf7e9f9eee5ae2f49cf7a09f7f1504ceb4351b197b4d330d1ff5",
+  "ejecutable_bytes": 37283359
 }

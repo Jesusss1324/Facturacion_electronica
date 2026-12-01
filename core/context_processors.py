@@ -7,7 +7,7 @@ def interface(request):
     screen = SCREENS.get(match.view_name) if match else None
     from usuarios.permissions import permitido, puede_emitir, es_admin
     return {
-        'local_entity_panel_url': settings.LOCAL_ENTITY_URL + '/entidad/',
+        'mock_interno':getattr(settings,'LOCAL_ENTITY_MANAGED',True),
         'product_name': 'Facturación Electrónica',
         'navigation_items': [item for item in NAVIGATION if permitido(request.user, item.url_name)],
         'puede_emitir': puede_emitir(request.user),

@@ -167,6 +167,8 @@ ENTITY_MODE = False
 LOCAL_ENTITY_URL = 'http://127.0.0.1:8001'
 LOCAL_ENTITY_TOKEN_FILE = BASE_DIR / '.local' / 'entidad-api.key'
 LOCAL_ENTITY_ENABLED = True
+LOCAL_ENTITY_MANAGED = os.environ.get('FACTURACION_DIAGNOSTICO_MOCK') != '1'
+LOCAL_ENTITY_ADMIN_ENABLED = not LOCAL_ENTITY_MANAGED
 
 # Rutas opcionales para pruebas aisladas y el futuro empaquetado.
 DATABASES['default']['NAME'] = Path(os.environ.get('FACTURACION_DB', str(BASE_DIR / 'db.sqlite3')))

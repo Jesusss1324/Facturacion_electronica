@@ -12,6 +12,7 @@ from .models import (AdministradorEntidad, AuditoriaEntidad, ConfiguracionEntida
                      ContribuyenteLocal, IntentoAccesoEntidad, RangoLocal, RecepcionLocal)
 from .security import SESSION_KEY, admin_required, api_required, local_only, session_value
 from .service import audit, procesar_recepciones, recibir, respuesta
+from .preset import managed, policy
 
 
 @local_only
@@ -40,10 +41,13 @@ def api_recibir(request):
 @api_required
 @require_GET
 def api_estado(request, track_id):
-    config = ConfiguracionEntidad.objects.get(pk='principal')
+    config = policy()
     if config.escenario == 'indisponible':
         return JsonResponse({'error': 'Servicio local temporalmente no disponible.'}, status=503)
-    receipt = get_object_or_404(RecepcionLocal, pk=track_id, emisor=config.rnc_autorizado)
+    query = {'pk':track_id}
+    if not managed():
+        query['emisor']=config.rnc_autorizado
+    receipt = get_object_or_404(RecepcionLocal, **query)
     response = JsonResponse(respuesta(receipt))
     response['Cache-Control'] = 'no-store'
     return response
@@ -52,10 +56,13 @@ def api_estado(request, track_id):
 @api_required
 @require_GET
 def api_consultar(request):
-    config = ConfiguracionEntidad.objects.get(pk='principal')
+    config = policy()
     if config.escenario == 'indisponible':
         return JsonResponse({'error': 'Servicio local temporalmente no disponible.'}, status=503)
-    receipt = RecepcionLocal.objects.filter(emisor=config.rnc_autorizado, encf=request.GET.get('encf', '')).first()
+    emitter = request.GET.get('rnc','') if managed() else config.rnc_autorizado
+    if managed() and not emitter:
+        return JsonResponse({'error':'Indica el emisor de la consulta.'},status=400)
+    receipt = RecepcionLocal.objects.filter(emisor=emitter, encf=request.GET.get('encf', '')).first()
     if receipt is None:
         return JsonResponse({'error': 'No recibido.'}, status=404)
     response = JsonResponse(respuesta(receipt))

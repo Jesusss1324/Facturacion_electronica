@@ -1,0 +1,82 @@
+Creating test database for alias 'default'...
+
+Creating test database for alias 'entidad'...
+
+............Forbidden (CSRF token missing.): /clientes/1/estado/
+.........Method Not Allowed (GET): /clientes/1/estado/
+Bad Request: /clientes/1/estado/
+Not Found: /clientes/999/estado/
+.Forbidden (CSRF cookie not set.): /clientes/nuevo/
+...............Not Found: /clientes/9999/
+Method Not Allowed (POST): /clientes/1/
+.....Forbidden (CSRF token missing.): /clientes/1/editar/
+....Not Found: /clientes/9999/editar/
+............Forbidden (CSRF token missing.): /facturas/borradores/0513e8ff-050d-485e-a9f6-9eb6d4210f15/cliente/
+.....Not Found: /facturas/borradores/0fcef8fb-e8e5-48eb-b8bc-67cb883c37dd/cliente/
+.......Forbidden (CSRF cookie not set.): /acceso/iniciar-sesion/
+Forbidden (CSRF cookie not set.): /facturas/borradores/bace23a2-d45f-440e-908c-eacbb792ac5b/datos/
+..Not Found: /facturas/borradores/6b4e7df8-7242-4727-8590-6d01fe470cbf/datos/
+........Not Found: /facturas/99999/
+...........................Forbidden (CSRF token missing.): /facturas/borradores/d686d7b7-9410-478c-b559-8219d5008ab0/items/
+......Conflict: /facturas/borradores/21350358-6d92-4423-80f6-f65c3f741f9f/items/
+..Not Found: /facturas/borradores/cc1f584d-6793-4c89-99d2-86ccd3f52071/items/
+Not Found: /facturas/borradores/cc1f584d-6793-4c89-99d2-86ccd3f52071/items/
+Bad Request: /facturas/borradores/cc1f584d-6793-4c89-99d2-86ccd3f52071/items/
+Bad Request: /facturas/borradores/cc1f584d-6793-4c89-99d2-86ccd3f52071/items/
+.Not Found: /facturas/99999/pdf/
+.Not Found: /facturas/99999/pdf/descargar/
+......Not Found: /facturas/borradores/14ab3a47-fd6c-4a0d-aadc-e76ba9a7f49b/emitir/
+..........Not Found: /facturas/999999/procesamiento/
+.Method Not Allowed (POST): /facturas/129/procesamiento/
+...Not Found: /facturas/1/qr.svg
+....Not Found: /facturas/verificar/190d28fb-4494-426a-aa2a-0724f186e1ce/0000000000000000000000000000000000000000000000000000000000000000/
+Not Found: /facturas/verificar/8c5a7429-2199-4989-86f4-6ad35c769aac/45bd0e797eccd4b2335c7a10abbcb9f33888851abae550d197f2283076902483/
+Conflict: /facturas/verificar/190d28fb-4494-426a-aa2a-0724f186e1ce/45bd0e797eccd4b2335c7a10abbcb9f33888851abae550d197f2283076902483/
+.Not Found: /facturas/99999/resultado/
+.............Not Found: /facturas/borradores/b7d227a2-7f0f-43cd-840c-b132efb5d59f/revision/
+..Bad Request: /facturas/borradores/46ea711d-a36d-4318-bad3-c4f52677cc1b/revision/
+.............Forbidden (CSRF token missing.): /facturas/nueva/tipo/
+........Forbidden (CSRF token missing.): /facturas/borradores/7de65406-2c68-4658-9c1d-b437db0e060c/totales/
+Bad Request: /facturas/borradores/7de65406-2c68-4658-9c1d-b437db0e060c/totales/
+..Conflict: /facturas/borradores/ada57baa-e397-494e-bd88-716daa6aedff/totales/
+Conflict: /facturas/borradores/ada57baa-e397-494e-bd88-716daa6aedff/totales/
+.Conflict: /facturas/borradores/91033254-4231-48d3-a0be-953eb078bd15/totales/
+.Not Found: /facturas/borradores/ef45a50c-e2b3-4738-bf0f-1d8ed01ca941/totales/
+...Conflict: /facturas/borradores/1b67b607-cf24-4e24-b79a-82fdd93b3e29/totales/
+..Not Found: /facturas/99999/xml/
+.........................................................FF....Method Not Allowed (GET): /facturas/129/operacion/reanudar/
+Forbidden (CSRF cookie not set.): /acceso/iniciar-sesion/
+Forbidden (CSRF cookie not set.): /facturas/129/operacion/reanudar/
+..........Gateway Timeout: /api/recepciones/
+.......................................................C:\Users\yisus\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:612: UserWarning: Overriding setting DATABASES can lead to unexpected behavior.
+  self.setUp()
+..................................
+======================================================================
+FAIL: test_exhausted_disabled_expired_and_colliding_sequences_do_not_create_operation (frontend_data.tests_emission.OperacionesTests.test_exhausted_disabled_expired_and_colliding_sequences_do_not_create_operation) (change={'vencimiento': datetime.date(2026, 11, 30)})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\yisus\Downloads\Facturacion_electronica\frontend_data\tests_emission.py", line 88, in test_exhausted_disabled_expired_and_colliding_sequences_do_not_create_operation
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_exhausted_disabled_expired_and_colliding_sequences_do_not_create_operation (frontend_data.tests_emission.OperacionesTests.test_exhausted_disabled_expired_and_colliding_sequences_do_not_create_operation) (change={'siguiente': 128})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\yisus\Downloads\Facturacion_electronica\frontend_data\tests_emission.py", line 88, in test_exhausted_disabled_expired_and_colliding_sequences_do_not_create_operation
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 348 tests in 516.931s
+
+FAILED (failures=2)
+Destroying test database for alias 'default'...
+
+Destroying test database for alias 'entidad'...
+
+Found 348 test(s).
+System check identified no issues (0 silenced).
+Documentos preparados: 1

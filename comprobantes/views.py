@@ -29,6 +29,11 @@ class TipoComprobanteView(LoginRequiredMixin, FormView):
 
     def dispatch(self, request, *args, **kwargs):
         self.repository = get_repository()
+        from django.conf import settings
+        from frontend_data.installation import company_configured
+        if request.user.is_authenticated and getattr(settings,'LOCAL_ENTITY_MANAGED',True) and not company_configured():
+            messages.info(request,'Completa los datos de tu empresa antes de emitir.')
+            return HttpResponseRedirect(reverse('core:configuracion'))
         return super().dispatch(request, *args, **kwargs)
 
     def get_initial(self):

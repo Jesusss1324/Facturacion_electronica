@@ -1,0 +1,15 @@
+{
+  "version": "mock-dgii-v1",
+  "descripcion": "Casos sintéticos de demostración; no es el padrón oficial de DGII.",
+  "tipos": ["31", "32"],
+  "secuencia_desde": 1,
+  "secuencia_hasta": 9999999999,
+  "vencimiento": "2099-12-31",
+  "caso_general": "Identificación estructuralmente válida, sin registro manual en el simulador.",
+  "contribuyentes": [
+    {"identificacion": "103000012", "nombre": "Empresa de demostración activa", "activo": true, "emisor": true, "receptor_credito": true},
+    {"identificacion": "00123450025", "nombre": "Receptor de demostración activo", "activo": true, "emisor": true, "receptor_credito": true},
+    {"identificacion": "103000037", "nombre": "Contribuyente de demostración inactivo", "activo": false, "emisor": false, "receptor_credito": false},
+    {"identificacion": "00123450041", "nombre": "Receptor sin crédito fiscal de demostración", "activo": true, "emisor": false, "receptor_credito": false}
+  ]
+}

@@ -28,6 +28,11 @@ Se registran los accesos correctos, cambios de cuentas y de configuración en la
 
 ## Configuración
 
+En el producto 1.1 el administrador sólo guarda los datos de su empresa. La firma
+y la numeración de pruebas se preparan automáticamente. No aparecen controles
+para administrar la autoridad simulada, certificados ni rangos. Las opciones técnicas
+de rangos y firma descritas a continuación corresponden al perfil de diagnóstico.
+
 Sólo un administrador puede abrir `/configuracion/` o guardar sus formularios.
 
 - **Emisor:** identificación con comprobación estructural, razón social, nombre comercial, direcciones, teléfono, correo, actividad y ubicación/sucursal. La identificación debe corresponder al certificado instalado. La comprobación no acredita registro real ante DGII.

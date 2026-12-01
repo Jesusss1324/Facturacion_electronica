@@ -1,5 +1,10 @@
 # Facturación Electrónica
 
+La versión 1.1 incluye un **mock interno preconfigurado**. La configuración inicial
+del usuario se limita a crear su administrador y guardar los datos de la empresa;
+firma y numeración de pruebas se preparan automáticamente. El panel de administración
+del mock no está disponible en el producto. [Diseño y pruebas](docs/mock-interno.md).
+
 ## Instalador de Windows
 
 `dist/InstalarFacturacion.exe` instala el programa completo para el usuario actual
@@ -84,7 +89,7 @@ Consultar los archivos `bitacora/urls.py` y `core/urls.py` para bitácora y marc
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
-.\.venv\Scripts\python.exe manage.py test --noinput
+.\.venv\Scripts\python.exe manage.py test --settings=facturacion_ecf.diagnostic_settings --noinput
 ```
 
 La suite general crea y destruye bases SQLite de pruebas; no usa la base de negocio. Las pruebas de interfaz usan cuentas SQL reales, incluso cuando sustituyen el repositorio comercial por memoria. Las pruebas cubren acceso, permisos, configuración, validación, cálculos, navegación, emisión, documentos y controles de concurrencia.

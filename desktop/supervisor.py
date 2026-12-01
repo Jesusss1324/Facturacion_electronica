@@ -131,7 +131,7 @@ class Supervisor:
         for role in ('entidad', 'facturacion'):
             if self.stopping.is_set():
                 raise InterruptedError('Arranque cancelado.')
-            progress('Iniciando entidad local...' if role == 'entidad' else 'Iniciando facturación...')
+            progress('Preparando el sistema...' if role == 'entidad' else 'Iniciando facturación...')
             cmd = executable_command() + ['--data-dir', str(self.root), '--port', str(self.app_port),
                    '--entity-port', str(self.entity_port), '--service', role, '--parent-pid', str(os.getpid()),
                    '--run-id', self.run_id]
@@ -155,7 +155,7 @@ class Supervisor:
                 self.stopping.wait(.2)
             else:
                 raise RuntimeError(f'{role} no quedó disponible. Revisa la carpeta logs.')
-        progress('Facturación y entidad local disponibles.')
+        progress('El sistema está listo para usar.')
         return metadata
 
     def poll(self):

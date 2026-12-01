@@ -87,7 +87,7 @@ def main():
                         [sys.executable, 'manage.py', 'makemigrations', '--check', '--dry-run']):
             subprocess.run(command, cwd=ROOT, check=True)
         env = dict(os.environ, E2E_EVIDENCE_DIR=str(OUTPUT), PYTHONUTF8='1', PYTHONUNBUFFERED='1')
-        process = subprocess.Popen([sys.executable, 'manage.py', 'test', '--noinput'], cwd=ROOT, env=env,
+        process = subprocess.Popen([sys.executable, 'manage.py', 'test', '--settings=facturacion_ecf.diagnostic_settings', '--noinput'], cwd=ROOT, env=env,
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8',
                                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
         lines = []

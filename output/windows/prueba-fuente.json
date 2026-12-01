@@ -1,12 +1,12 @@
 {
   "resultado": "correcto",
   "comando": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\.venv\\Scripts\\python.exe",
-  "instalacion_temporal": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-zjfk452m",
+  "instalacion_temporal": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-5h4nq9_k",
   "comprobaciones": [
     "Instalación nueva sin clientes, facturas, cuentas ni padrón de demostración",
-    "Plantillas, CSS del sistema y Django admin, y protección del cierre",
+    "Plantillas y CSS completos; administración del mock inaccesible",
     "Primer administrador y autenticación HTTP con CSRF real",
-    "Creación de certificado y confianza desde el propio ejecutable",
+    "Guardar empresa prepara firma, confianza y numeración sin configurar el mock",
     "E31: emisión HTTP, firma/XSD, validación local, descarga XML/PDF y consulta QR",
     "E32: emisión HTTP, firma/XSD, validación local, descarga XML/PDF y consulta QR",
     "Segunda apertura reutiliza la instalación sin crear servicios duplicados",

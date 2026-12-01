@@ -2,6 +2,7 @@ from usuarios.testing import AuthenticatedTestCase
 from datetime import timedelta
 from hashlib import sha256
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from django.core.management import call_command
 from django.db import transaction
@@ -79,7 +80,7 @@ class OperacionesTests(CertificadosPruebaMixin, AuthenticatedTestCase):
         b, h = self.draft()
         original = SecuenciaLocal.objects.get(pk='31').siguiente
         cases = ({'siguiente': 200, 'limite': 199}, {'activa': False},
-                 {'vencimiento': timezone.localdate() - timedelta(days=1)}, {'siguiente': 128})
+                 {'vencimiento': timezone.localdate(timezone.now(),timezone=ZoneInfo('America/Santo_Domingo')) - timedelta(days=1)}, {'siguiente': 128})
         for change in cases:
             with self.subTest(change=change):
                 SecuenciaLocal.objects.filter(pk='31').update(siguiente=original,

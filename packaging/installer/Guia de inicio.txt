@@ -3,9 +3,11 @@ FACTURACIÓN ELECTRÓNICA — INICIO
 1. Abre «Facturación Electrónica» desde el escritorio o el menú Inicio.
 2. Espera a que la ventana indique «El sistema está listo para usar».
    El navegador se abrirá automáticamente.
-3. En una instalación nueva, crea el primer administrador y configura la empresa.
-4. Guarda los datos de tu empresa. El sistema prepara automáticamente la firma
-   y la numeración de pruebas; no necesitas configurar el servicio simulado.
+3. En una instalación nueva se abre «Configuración de inicio». En el paso 1 crea
+   tu cuenta de administrador y en el paso 2 completa los datos de tu empresa.
+4. Pulsa «Finalizar configuración» para entrar al sistema. La firma y la numeración
+   de pruebas se preparan automáticamente. Si cierras antes de terminar, inicia
+   sesión con tu cuenta para continuar desde la empresa.
 5. Registra tus clientes en facturación y comienza a emitir. El mock incluye reglas
    y casos de demostración predefinidos y no se administra desde el programa.
 6. Pulsa «Cerrar todo» para detener ambos servicios. Cerrar solamente el navegador

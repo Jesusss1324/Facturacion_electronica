@@ -20,6 +20,13 @@ def company_configured(data=None):
     return all(str(data.get(key, '')).strip() for key in ('rnc_raw','razon_social','direccion'))
 
 
+def company_setup_required(data=None):
+    if data is None:
+        from .models import ConfiguracionEmisor
+        data = ConfiguracionEmisor.objects.get(pk='principal').datos
+    return not company_configured(data) or bool(data.get('_configuracion_inicio_pendiente'))
+
+
 def prepare_company():
     if not getattr(settings,'LOCAL_ENTITY_MANAGED',True):
         return False

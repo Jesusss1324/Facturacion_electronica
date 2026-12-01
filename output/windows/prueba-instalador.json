@@ -1,8 +1,8 @@
 {
   "resultado": "correcto",
-  "carpeta_prueba": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\instalador-prueba-8dyghxn7",
-  "datos_prueba": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-okn4ty8x",
-  "ejecutable_sha256": "02f04e4fb020cf7e9f9eee5ae2f49cf7a09f7f1504ceb4351b197b4d330d1ff5",
+  "carpeta_prueba": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\instalador-prueba-48ojmqh3",
+  "datos_prueba": "C:\\Users\\yisus\\Downloads\\Facturacion_electronica\\tmp\\desktop-prueba-5s887trw",
+  "ejecutable_sha256": "b443bc08865993f81805e2a04f0bdf6332b3ce6e581b69330f7faff706c06833",
   "comprobaciones": [
     "Instalación por usuario y accesos directos de escritorio/Inicio con destino correcto",
     "Programa instalado: administrador, E31/E32, firma, XML/PDF/QR, reinicio y respaldos",

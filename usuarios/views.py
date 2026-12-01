@@ -23,13 +23,10 @@ class InicioSesionView(LoginView):
 
     def get_success_url(self):
         from django.conf import settings
-        from frontend_data.installation import company_configured
-        if getattr(settings,'LOCAL_ENTITY_MANAGED',True) and not company_configured():
+        from frontend_data.installation import company_setup_required
+        if getattr(settings,'LOCAL_ENTITY_MANAGED',True) and company_setup_required():
             return str(reverse_lazy('core:configuracion'))
         return super().get_success_url()
-
-    def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), 'sin_usuarios': not Usuario.objects.exists()}
 
     def post(self, request, *args, **kwargs):
         identity = request.POST.get('username', '')[:150].casefold()
@@ -64,11 +61,16 @@ def configurar(request):
             user = form.save(commit=False)
             user.rol = Usuario.Rol.ADMIN
             user.save()
+            from django.conf import settings
+            if getattr(settings, 'LOCAL_ENTITY_MANAGED', True):
+                from frontend_data.models import ConfiguracionEmisor
+                company = ConfiguracionEmisor.objects.select_for_update().get(pk='principal')
+                company.datos['_configuracion_inicio_pendiente'] = True
+                company.save(update_fields=['datos'])
             login(request, user)
             registrar(request, 'Primer administrador creado', user.username)
             return redirect('core:configuracion')
-    return render(request, 'usuarios/form.html', {'form': form, 'titulo': 'Crear primer administrador',
-        'layout': 'layouts/public.html', 'nota': 'Esta configuración inicial se cierra al crear la primera cuenta.'})
+    return render(request, 'usuarios/configuracion_inicio.html', {'form': form, 'paso': 1})
 
 
 @require_http_methods(['GET'])

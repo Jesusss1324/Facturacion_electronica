@@ -40,6 +40,19 @@ class PrimerAdministradorForm(CrearUsuarioForm):
     class Meta(CrearUsuarioForm.Meta):
         fields = ('username', 'first_name', 'last_name', 'email')
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].label = 'Nombre de usuario'
+        self.fields['username'].help_text = 'Lo usarás para iniciar sesión en el programa.'
+        self.fields['password2'].label = 'Confirmar contraseña'
+        for name, field in self.fields.items():
+            field.widget.attrs['class'] = 'form-control'
+            field.widget.attrs['autocomplete'] = {
+                'username': 'username', 'first_name': 'given-name', 'last_name': 'family-name',
+                'email': 'email', 'password1': 'new-password', 'password2': 'new-password',
+            }[name]
+        self.fields['username'].widget.attrs.update(autocapitalize='none', spellcheck='false', autofocus=True)
+
 
 class EditarUsuarioForm(forms.ModelForm):
     nueva_password = forms.CharField(label='Nueva contraseña (opcional)', required=False,

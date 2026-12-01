@@ -70,7 +70,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Abrir [Iniciar sesión](http://127.0.0.1:8000/acceso/iniciar-sesion/). Si no existen cuentas, usar «Configurar primer administrador» y elegir usuario y contraseña propios. El acceso de demostración fue eliminado; todas las cuentas y sesiones se guardan en SQLite. Las cuentas existentes se conservan.
+Abrir [Facturación](http://127.0.0.1:8000/). En una instalación nueva se muestra automáticamente **Configuración de inicio**: primero se crea la cuenta de administrador y después se completan los datos de la empresa. Al finalizar se abre el inicio del sistema. Si se interrumpe el segundo paso, se retoma al iniciar sesión. En instalaciones configuradas aparece el acceso habitual. No hay credenciales de demostración; las cuentas existentes se conservan.
 
 ## Rutas principales
 

@@ -80,8 +80,12 @@ def main():
     paths = shortcut_locations(shortcut)
     assert not any(p.exists() for p in paths), 'No se sustituirán accesos directos existentes.'
     assert registry(identifier) is None
+    version = json.loads((ROOT/'dist/instalador.json').read_text(encoding='utf-8'))['version']
+    parts = version.split('.')
+    parts[-1] = str(int(parts[-1]) + 1)
+    update_version = '.'.join(parts)
     # Usar exactamente la especificación de producción con identidad de prueba.
-    installer = build(output=output, identifier=identifier, shortcut=shortcut, install_dir=installed)
+    installer = build(app_version=version, output=output, identifier=identifier, shortcut=shortcut, install_dir=installed)
     checks = []
     process = None
     data_root = None
@@ -124,7 +128,7 @@ def main():
     try:
         run_setup('instalacion.log')
         assert sha256(executable.read_bytes()).hexdigest()==sha256((ROOT/'dist/Facturacion.exe').read_bytes()).hexdigest()
-        assert registry(identifier)['DisplayVersion']=='1.1.0'
+        assert registry(identifier)['DisplayVersion']==version
         check_shortcuts(paths,executable)
         record('Instalación por usuario y accesos directos de escritorio/Inicio con destino correcto')
         subprocess.run([sys.executable,str(ROOT/'scripts/smoke_windows.py'),'--exe',str(executable)],check=True,timeout=360)
@@ -141,9 +145,9 @@ def main():
         record('Impide actualizar mientras el programa está abierto, sin terminar sus servicios')
         stop()
         before=fingerprint(data_root)
-        build(app_version='1.1.1',output=output,identifier=identifier,shortcut=shortcut,install_dir=installed)
+        build(app_version=update_version,output=output,identifier=identifier,shortcut=shortcut,install_dir=installed)
         run_setup('actualizacion.log')
-        assert registry(identifier)['DisplayVersion']=='1.1.1'
+        assert registry(identifier)['DisplayVersion']==update_version
         assert fingerprint(data_root)==before
         check_shortcuts(paths,executable)
         record('Actualización conserva las dos bases, usuarios, XML, secuencias y certificados')

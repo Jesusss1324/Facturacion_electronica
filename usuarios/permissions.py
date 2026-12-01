@@ -1,6 +1,8 @@
 """Política única para vistas, descargas y acciones HTTP de la aplicación."""
 from django.contrib.auth.views import redirect_to_login
+from django.conf import settings
 from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect
 from django.utils.deprecation import MiddlewareMixin
 
 
@@ -43,7 +45,18 @@ class PermisosMiddleware(MiddlewareMixin):
         match = request.resolver_match
         if not match or match.app_name not in {'usuarios', 'core', 'clientes', 'comprobantes', 'bitacora'}:
             return
+        if match.view_name != 'comprobantes:verificar' and not request.user.is_authenticated:
+            from .models import Usuario
+            if not Usuario.objects.exists() and match.view_name != 'usuarios:configurar':
+                return redirect('usuarios:configurar')
         if permitido(request.user, match.view_name, request.method):
+            if (es_admin(request.user) and getattr(settings, 'LOCAL_ENTITY_MANAGED', True)
+                    and match.view_name not in {'usuarios:login', 'usuarios:logout',
+                                               'usuarios:configurar', 'core:configuracion',
+                                               'comprobantes:verificar'}):
+                from frontend_data.installation import company_setup_required
+                if company_setup_required():
+                    return redirect('core:configuracion')
             return
         if not request.user.is_authenticated:
             return redirect_to_login(request.get_full_path())

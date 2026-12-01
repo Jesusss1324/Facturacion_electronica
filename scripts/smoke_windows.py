@@ -113,18 +113,28 @@ def main():
         assert not ContribuyenteLocal.objects.exists()
         record('Instalación nueva sin clientes, facturas, cuentas ni padrón de demostración')
         web = Http(data['facturacion'])
-        assert web.get('/acceso/iniciar-sesion/').status == 200
+        first_access = web.get('/acceso/iniciar-sesion/')
+        assert first_access.status == 302 and first_access.headers['Location'] == '/acceso/configurar/'
         assert web.get('/static/css/global.css').status == 200
+        assert web.get('/static/css/pages/configuracion-inicio.css').status == 200
         assert web.get('/static/admin/css/base.css').status == 200
         for path in ('/entidad/','/entidad/configurar/','/entidad/padron/nuevo/','/entidad/rangos/nuevo/'):
             assert Http(data['entidad']).get(path).status == 404
         assert web.post('/_desktop/shutdown', {}, csrf=False).status == 403
         record('Plantillas y CSS completos; administración del mock inaccesible')
-        assert web.get('/acceso/configurar/').status == 200
+        initial_page = web.get('/acceso/configurar/')
+        assert initial_page.status == 200 and 'Configuración de inicio'.encode() in initial_page.body
+        assert b'Paso 1 de 2' in initial_page.body
         assert web.post('/acceso/configurar/', {'username':'operador-prueba', 'first_name':'Prueba',
             'password1':'Prueba-Ejecutable!2038-segura', 'password2':'Prueba-Ejecutable!2038-segura'}).status == 302
-        assert web.get('/inicio/').status == 200
-        record('Primer administrador y autenticación HTTP con CSRF real')
+        pending_company = web.get('/inicio/')
+        assert pending_company.status == 302 and pending_company.headers['Location'] == '/configuracion/'
+        assert web.post('/acceso/cerrar-sesion/',{}).status == 302
+        login_page = web.get('/acceso/iniciar-sesion/')
+        assert login_page.status == 200 and b'Configurar primer administrador' not in login_page.body
+        resumed = web.post('/acceso/iniciar-sesion/', {'username':'operador-prueba','password':'Prueba-Ejecutable!2038-segura'})
+        assert resumed.status == 302 and resumed.headers['Location'] == '/configuracion/'
+        record('Configuración de inicio automática, primer administrador y reanudación con CSRF real')
         # Configuración real por HTTP: únicamente empresa y clientes de facturación.
         correction = json.loads((ROOT / 'frontend_data/migrations/demo_v2_correcciones.json').read_text())
         rnc = correction['emisor']['nuevo']
@@ -132,8 +142,11 @@ def main():
         emisor.update(rnc_raw=rnc, rnc=rnc, razon_social='Empresa de prueba del ejecutable', autorizacion='Entorno local de prueba')
         page=web.get('/configuracion/')
         assert page.status==200 and b'Guardar rango' not in page.body and b':8001/entidad/' not in page.body
+        assert b'Paso 2 de 2' in page.body
         fields={**emisor,'accion':'emisor','revision':Inputs(page.body).values['revision']}
-        assert web.post('/configuracion/',fields).status==302
+        completed = web.post('/configuracion/',fields)
+        assert completed.status==302 and completed.headers['Location']=='/inicio/'
+        assert web.get('/inicio/').status==200
         assert (root/'firma/certificado.pem').is_file() and list((root/'confianza').glob('*.pem'))
         assert all(s.activa for s in SecuenciaLocal.objects.all())
         assert web.post('/configuracion/',{'accion':'31','e31-siguiente':'1'}).status==403

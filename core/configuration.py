@@ -16,6 +16,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 from comprobantes.signature import comprobar_certificado
 from frontend_data.models import ConfiguracionEmisor, SecuenciaLocal
+from frontend_data.installation import company_configured, company_setup_required
 from usuarios.audit import registrar
 
 
@@ -97,6 +98,7 @@ def estado_firma(rnc):
 @require_http_methods(['GET', 'POST'])
 def configuracion(request):
     managed = getattr(settings,'LOCAL_ENTITY_MANAGED',True)
+    initial_saved = False
     if request.method=='POST' and managed and request.POST.get('accion') in {'31','32'}:
         raise PermissionDenied('La numeración de demostración se gestiona automáticamente.')
     def prepare_saved_company():
@@ -108,6 +110,7 @@ def configuracion(request):
             messages.error(request,'La empresa quedó guardada, pero su preparación no pudo completarse. Vuelve a guardar para reintentarlo; los datos existentes se conservan.')
     with transaction.atomic():
         config = ConfiguracionEmisor.objects.select_for_update().get(pk='principal')
+        initial_setup = managed and company_setup_required(config.datos)
         sequences = list(SecuenciaLocal.objects.select_for_update().order_by('tipo_ecf'))
         action = request.POST.get('accion')
         emitter_form = EmisorForm(request.POST if request.method == 'POST' and action == 'emisor' else None,
@@ -125,12 +128,17 @@ def configuracion(request):
                                 direccion_linea1=data['direccion'])
                     old = config.datos
                     config.datos = {**old, **data}
+                    if initial_setup:
+                        config.datos['_configuracion_inicio_pendiente'] = True
                     config.save(update_fields=['datos'])
-                    if managed:
+                    if managed and not initial_setup:
                         transaction.on_commit(prepare_saved_company)
                     registrar(request, 'Configuración del emisor actualizada', cambios={'antes': old, 'despues': config.datos})
-                    messages.success(request, 'Datos de la empresa guardados. La preparación para emitir es automática.' if managed else 'Emisor actualizado. Los documentos emitidos conservan sus datos históricos.')
-                    return redirect('core:configuracion')
+                    if initial_setup:
+                        initial_saved = True
+                    else:
+                        messages.success(request, 'Datos de la empresa guardados. La preparación para emitir es automática.' if managed else 'Emisor actualizado. Los documentos emitidos conservan sus datos históricos.')
+                        return redirect('core:configuracion')
             elif action in {'31', '32'}:
                 for seq, form in sequence_forms:
                     if seq.tipo_ecf != action or not form.is_valid():
@@ -157,7 +165,26 @@ def configuracion(request):
                             {'antes': {k:str(v) for k,v in old.items()}, 'despues': {k:str(v) for k,v in data.items()}})
                         messages.success(request, 'Rango local actualizado. Revisa también el rango independiente de la entidad.')
                         return redirect('core:configuracion')
-    from frontend_data.installation import company_configured
+    if initial_saved:
+        from frontend_data.installation import prepare_company
+        try:
+            if not prepare_company():
+                raise ValueError('La empresa no pudo prepararse.')
+            with transaction.atomic():
+                saved_config = ConfiguracionEmisor.objects.select_for_update().get(pk='principal')
+                saved_config.datos.pop('_configuracion_inicio_pendiente', None)
+                saved_config.save(update_fields=['datos'])
+        except Exception:
+            logging.getLogger(__name__).exception('No se pudo completar la configuración de inicio.')
+            messages.error(request, 'Tus datos quedaron guardados. No pudimos completar la preparación; vuelve a pulsar «Finalizar configuración» para reintentarlo.')
+            return redirect('core:configuracion')
+        messages.success(request, 'Configuración de inicio completada. Tu empresa está lista para comenzar.')
+        return redirect('core:inicio')
+    if initial_setup:
+        for field in emitter_form.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+        emitter_form.fields['rnc_raw'].widget.attrs.update(autofocus=True, inputmode='numeric')
+        return render(request, 'usuarios/configuracion_inicio.html', {'form': emitter_form, 'paso': 2})
     return render(request, 'core/configuracion.html', {'emisor_form': emitter_form, 'secuencias': sequence_forms,
         'mock_interno':managed,'empresa_configurada':company_configured(config.datos),
         'firma': estado_firma(config.datos['rnc_raw']), 'entidad_url': settings.LOCAL_ENTITY_URL,

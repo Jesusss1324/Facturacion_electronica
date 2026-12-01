@@ -1,6 +1,6 @@
 ; Compilar con scripts/build_installer.py. El programa y los datos tienen rutas separadas.
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.2.0"
 #endif
 #ifndef ProjectRoot
   #define ProjectRoot "..\.."

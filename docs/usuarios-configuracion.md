@@ -2,7 +2,12 @@
 
 ## Primer acceso
 
-Ejecuta las migraciones y arranca el servidor como se indica en el README. En la pantalla de acceso, «Configurar primer administrador» permite elegir tus credenciales cuando todavía no hay cuentas. Sólo puede crearse una primera cuenta: la comprobación y creación se serializan en una transacción. Una vez que existe cualquier usuario se cierra esa ruta. No hay contraseña predeterminada ni acceso de demostración, tampoco con DEBUG activado.
+Ejecuta las migraciones y arranca el servidor como se indica en el README. Una instalación sin cuentas abre automáticamente **Configuración de inicio**, sin un enlace de registro en la pantalla de acceso:
+
+1. **Administrador:** el propietario elige sus credenciales en `/acceso/configurar/`. La cuenta queda autenticada y se continúa con la empresa. La comprobación y creación se serializan en una transacción. Una vez que existe cualquier usuario se cierra la creación inicial de cuentas.
+2. **Empresa:** `/configuracion/` muestra el segundo paso, sin navegación del sistema. Solicita RNC/cédula, razón social y dirección, con los demás datos como opcionales. Al guardar prepara la firma y la numeración de pruebas y abre el inicio. Si la preparación falla, conserva los datos y permite reintentar; no marca el asistente como terminado hasta completarla.
+
+Si se cierra el navegador o la sesión después del primer paso, se inicia sesión con la cuenta ya creada y se retoma la empresa. El administrador no puede abrir los módulos internos hasta completar este paso. Las instalaciones que ya tienen cuenta y empresa configuradas mantienen el acceso habitual y la pantalla normal de Configuración. No hay contraseña predeterminada ni acceso de demostración, tampoco con DEBUG activado.
 
 Si ya hay cuentas, se conservan sus contraseñas y perfiles. Un superusuario de Django también puede administrar la aplicación. Para recuperación administrativa local está disponible `python manage.py createsuperuser` o `python manage.py changepassword NOMBRE`, desde una terminal con acceso a los archivos del equipo. No elimines usuarios para reabrir la configuración inicial.
 

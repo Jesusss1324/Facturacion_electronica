@@ -1,0 +1,54 @@
+@layer components {
+  .setup-shell { align-content: start; gap: var(--space-6); padding: var(--space-8) var(--space-6); }
+  .setup-content { max-width: 58rem; }
+  .setup-heading { display: grid; gap: var(--space-3); margin-bottom: var(--space-8); text-align: center; }
+  .setup-heading h1 { color: var(--color-primary); }
+  .setup-heading > p:last-child { color: var(--color-muted); }
+  .setup-card { overflow: hidden; box-shadow: var(--shadow-card); }
+  .setup-steps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin: 0; padding: var(--space-6) var(--space-8); list-style: none; border-bottom: 1px solid var(--color-border); background: var(--color-background); }
+  .setup-steps li { display: flex; align-items: center; gap: var(--space-3); color: var(--color-muted); }
+  .setup-steps strong, .setup-steps small { display: block; }
+  .setup-steps small { margin-top: var(--space-1); font-size: var(--font-size-xs); }
+  .setup-step-number { display: grid; place-items: center; flex: 0 0 auto; width: 2.5rem; height: 2.5rem; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); font-weight: 700; }
+  .setup-steps .is-current { color: var(--color-primary); }
+  .is-current .setup-step-number { background: var(--color-primary); border-color: var(--color-primary); color: white; }
+  .setup-steps .is-complete { color: var(--color-success); }
+  .is-complete .setup-step-number { background: var(--color-success-soft); border-color: var(--color-success); }
+  .setup-body { padding: var(--space-8); }
+  .setup-form-heading { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+  .setup-form-heading h2 { color: var(--color-primary); }
+  .setup-form-heading > p:last-child { max-width: 46rem; color: var(--color-muted); }
+  .setup-required { margin-bottom: var(--space-5); font-size: var(--font-size-xs); color: var(--color-muted); }
+  .setup-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-5) var(--space-6); }
+  .setup-wide { grid-column: 1 / -1; }
+  .setup-field { min-width: 0; }
+  .setup-field label { font-weight: 600; }
+  .setup-field input { min-height: 2.875rem; }
+  .setup-asterisk { color: var(--color-muted); }
+  .setup-help { color: var(--color-muted); font-size: var(--font-size-xs); }
+  .setup-help ul { margin: var(--space-1) 0 0; padding-left: var(--space-4); }
+  .setup-errors { margin-bottom: var(--space-5); }
+  .setup-errors .errorlist { margin: var(--space-2) 0 0; padding-left: var(--space-4); }
+  .setup-additional { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
+  .setup-additional summary { cursor: pointer; color: var(--color-primary); font-weight: 600; }
+  .setup-additional summary span { color: var(--color-muted); font-weight: 400; }
+  .setup-additional[open] summary { margin-bottom: var(--space-5); }
+  .setup-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+  .setup-actions p { display: flex; align-items: center; gap: var(--space-2); color: var(--color-muted); font-size: var(--font-size-xs); }
+  .setup-actions p .icon { color: var(--color-success); }
+  .setup-actions .btn { min-height: 2.875rem; flex-shrink: 0; }
+  .setup-footnote, .setup-resume { margin-top: var(--space-5); color: var(--color-muted); text-align: center; font-size: var(--font-size-xs); }
+  @media (max-width: 40rem) {
+    .setup-shell { padding: var(--space-6) var(--space-4); }
+    .setup-heading { margin-bottom: var(--space-6); }
+    .setup-heading h1 { font-size: var(--font-size-xl); }
+    .setup-steps { padding: var(--space-5); gap: var(--space-3); }
+    .setup-steps li { gap: var(--space-2); }
+    .setup-steps strong { font-size: var(--font-size-xs); }
+    .setup-step-number { width: 2rem; height: 2rem; }
+    .setup-body { padding: var(--space-5); }
+    .setup-fields { grid-template-columns: minmax(0, 1fr); }
+    .setup-actions { flex-direction: column-reverse; align-items: stretch; }
+    .setup-actions p { justify-content: center; }
+  }
+}

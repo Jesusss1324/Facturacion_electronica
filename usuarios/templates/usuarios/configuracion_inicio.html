@@ -1,0 +1,87 @@
+{% extends 'layouts/public.html' %}
+{% load static %}
+{% block title %}Configuración de inicio{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/configuracion-inicio.css' %}">{% endblock %}
+{% block public_shell_class %}setup-shell{% endblock %}
+{% block public_content_class %}setup-content{% endblock %}
+{% block content %}
+<header class="setup-heading">
+  <p class="eyebrow">Bienvenido a tu espacio de facturación</p>
+  <h1>Configuración de inicio</h1>
+  <p>Prepara tu cuenta y los datos de tu empresa en dos sencillos pasos.</p>
+</header>
+
+<section class="card setup-card" aria-labelledby="setup-title">
+  <ol class="setup-steps" aria-label="Progreso de la configuración">
+    <li class="{% if paso == 1 %}is-current{% else %}is-complete{% endif %}" {% if paso == 1 %}aria-current="step"{% endif %}>
+      <span class="setup-step-number" aria-hidden="true">{% if paso == 2 %}{% include 'includes/icon.html' with name='check-circle' %}{% else %}1{% endif %}</span>
+      <span><strong>Administrador</strong><small>{% if paso == 2 %}Cuenta creada{% else %}Crea tu cuenta{% endif %}</small></span>
+    </li>
+    <li class="{% if paso == 2 %}is-current{% endif %}" {% if paso == 2 %}aria-current="step"{% endif %}>
+      <span class="setup-step-number" aria-hidden="true">2</span>
+      <span><strong>Empresa</strong><small>Completa sus datos</small></span>
+    </li>
+  </ol>
+
+  <div class="setup-body">
+    <header class="setup-form-heading">
+      <p class="eyebrow">Paso {{ paso }} de 2</p>
+      <h2 id="setup-title">{% if paso == 1 %}Crea tu cuenta de administrador{% else %}Configura tu empresa{% endif %}</h2>
+      <p>{% if paso == 1 %}Con esta cuenta podrás gestionar usuarios, configurar tu empresa y administrar la facturación.{% else %}Estos datos identificarán a tu empresa en los comprobantes. Podrás actualizarlos después desde Configuración.{% endif %}</p>
+    </header>
+
+    {% if form.errors %}
+    <div class="alert alert-danger setup-errors" role="alert">
+      <p>Revisa los campos indicados para continuar.</p>
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <p class="setup-required">Los campos con <span aria-hidden="true">*</span> son obligatorios.</p>
+    <form method="post" action="{% if paso == 1 %}{% url 'usuarios:configurar' %}{% else %}{% url 'core:configuracion' %}{% endif %}" novalidate>
+      {% csrf_token %}
+      {% for field in form.hidden_fields %}{{ field }}{% if field.errors %}<div class="field-error" role="alert">{{ field.errors }}</div>{% endif %}{% endfor %}
+      {% if paso == 1 %}
+      <div class="setup-fields">
+        {% include 'includes/setup_field.html' with field=form.username %}
+        {% include 'includes/setup_field.html' with field=form.email %}
+        {% include 'includes/setup_field.html' with field=form.first_name %}
+        {% include 'includes/setup_field.html' with field=form.last_name %}
+        {% include 'includes/setup_field.html' with field=form.password1 %}
+        {% include 'includes/setup_field.html' with field=form.password2 %}
+      </div>
+      {% else %}
+      <input type="hidden" name="accion" value="emisor">
+      <div class="setup-fields">
+        {% include 'includes/setup_field.html' with field=form.rnc_raw %}
+        {% include 'includes/setup_field.html' with field=form.razon_social %}
+        <div class="setup-wide">{% include 'includes/setup_field.html' with field=form.direccion %}</div>
+      </div>
+      <details class="setup-additional" {% if form.errors %}open{% endif %}>
+        <summary>Información adicional de la empresa <span>(opcional)</span></summary>
+        <div class="setup-fields">
+          {% include 'includes/setup_field.html' with field=form.nombre_comercial %}
+          {% include 'includes/setup_field.html' with field=form.actividad %}
+          {% include 'includes/setup_field.html' with field=form.telefono %}
+          {% include 'includes/setup_field.html' with field=form.email %}
+          {% include 'includes/setup_field.html' with field=form.direccion_linea2 %}
+          {% include 'includes/setup_field.html' with field=form.sucursal %}
+          {% include 'includes/setup_field.html' with field=form.municipio %}
+          {% include 'includes/setup_field.html' with field=form.provincia %}
+        </div>
+      </details>
+      {% endif %}
+      <div class="setup-actions">
+        <p>{% include 'includes/icon.html' with name='lock' %}<span>{% if paso == 1 %}Elige una contraseña personal y segura.{% else %}Tu cuenta de administrador ya está guardada.{% endif %}</span></p>
+        <button class="btn btn-primary" type="submit">
+          {% if paso == 1 %}Crear cuenta y continuar{% else %}Finalizar configuración{% endif %}
+          {% include 'includes/icon.html' with name='arrow-right' %}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+{% if paso == 2 %}
+<form class="setup-resume" method="post" action="{% url 'usuarios:logout' %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Cerrar sesión y continuar después</button></form>
+{% else %}<p class="setup-footnote">Esta configuración se realiza una sola vez. Después accederás con tu usuario y contraseña.</p>{% endif %}
+{% endblock %}

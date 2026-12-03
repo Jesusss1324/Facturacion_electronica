@@ -126,16 +126,16 @@ def validar(root):
         d = lambda path: Decimal(text(path) or '0')
         q = lambda value: value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         items = root.findall('DetallesItems/Item')
-        bases, impuestos = [], []
+        gravadas, exentas, impuestos = [], [], []
         perfil = 1 <= len(items) <= 100 and text('Encabezado/IdDoc/IndicadorMontoGravado') == '0'
         perfil = perfil and text('Encabezado/IdDoc/TipoPago') in ('1', '2')
         totales = root.find('Encabezado/Totales')
         perfil = perfil and totales is not None and all(c.tag in {
-            'MontoGravadoTotal', 'MontoGravadoI1', 'ITBIS1', 'TotalITBIS', 'TotalITBIS1', 'MontoTotal'
+            'MontoGravadoTotal', 'MontoGravadoI1', 'MontoExento', 'ITBIS1', 'TotalITBIS', 'TotalITBIS1', 'MontoTotal'
         } for c in totales)
         perfil = perfil and not any(root.find(p) is not None for p in ('DescuentosORecargos', 'Subtotales', 'InformacionReferencia'))
         perfil = perfil and all(d('Encabezado/Totales/' + k) == 0 for k in
-            ('MontoGravadoI2', 'MontoGravadoI3', 'MontoExento', 'MontoImpuestoAdicional', 'MontoNoFacturable', 'TotalITBIS2', 'TotalITBIS3'))
+            ('MontoGravadoI2', 'MontoGravadoI3', 'MontoImpuestoAdicional', 'MontoNoFacturable', 'TotalITBIS2', 'TotalITBIS3'))
         correctos = True
         for i, item in enumerate(items, 1):
             perfil = perfil and all(c.tag in {'NumeroLinea', 'IndicadorFacturacion', 'NombreItem',
@@ -144,17 +144,25 @@ def validar(root):
             value = lambda key: Decimal(item.findtext(key, '0'))
             cantidad, precio, descuento = value('CantidadItem'), value('PrecioUnitarioItem'), value('DescuentoMonto')
             base = q(cantidad * precio) - descuento
-            perfil = perfil and item.findtext('IndicadorFacturacion') == '1' and value('RecargoMonto') == 0
+            indicador = item.findtext('IndicadorFacturacion')
+            perfil = perfil and indicador in ('1', '4') and value('RecargoMonto') == 0
             correctos = correctos and item.findtext('NumeroLinea') == str(i) and cantidad > 0 and precio >= 0 and 0 <= descuento <= q(cantidad*precio) and value('MontoItem') == base
-            bases.append(base)
-            impuestos.append(q(base * Decimal('.18')))
-        add('PERFIL_18', perfil, 'Perfil local: hasta 100 líneas gravadas al 18%, precios sin ITBIS, sin otras tasas ni recargos.')
+            if indicador == '4':
+                exentas.append(base)
+            else:
+                gravadas.append(base)
+                impuestos.append(q(base * Decimal('.18')))
+        add('PERFIL_18', perfil, 'Perfil local: hasta 100 líneas gravadas al 18% o exentas, precios sin ITBIS, sin otras tasas ni recargos.')
         add('CALCULO_LINEAS', correctos and bool(items), 'Cantidad × precio, redondeo a centavos y descuento; MontoItem sin ITBIS.', 'Formato e-CF y redondeo local por línea')
-        base, itbis = sum(bases, Decimal(0)), sum(impuestos, Decimal(0))
-        add('TOTALES', total is not None and total == base+itbis and d('Encabezado/Totales/MontoGravadoTotal') == base
-            and d('Encabezado/Totales/MontoGravadoI1') == base and d('Encabezado/Totales/ITBIS1') == 18
+        gravado, exento, itbis = sum(gravadas, Decimal(0)), sum(exentas, Decimal(0)), sum(impuestos, Decimal(0))
+        itbis1_valido = d('Encabezado/Totales/ITBIS1') == 18 if (gravado > 0 or root.find('Encabezado/Totales/ITBIS1') is not None) else True
+        add('TOTALES', total is not None and total == gravado + exento + itbis
+            and d('Encabezado/Totales/MontoGravadoTotal') == gravado
+            and d('Encabezado/Totales/MontoGravadoI1') == gravado
+            and d('Encabezado/Totales/MontoExento') == exento
+            and itbis1_valido
             and d('Encabezado/Totales/TotalITBIS') == itbis and d('Encabezado/Totales/TotalITBIS1') == itbis,
-            'Bases, ITBIS y total coinciden con las líneas del documento.')
+            'Bases gravadas, exentas, ITBIS y total coinciden con las líneas del documento.')
         pagos = sum((Decimal(p.findtext('MontoPago', '0')) for p in root.findall('Encabezado/IdDoc/TablaFormasPago/FormaDePago')), Decimal(0))
         add('PAGOS', total is not None and pagos == total, 'La suma de las formas de pago coincide con el total (perfil local).')
     except (InvalidOperation, ValueError, TypeError):

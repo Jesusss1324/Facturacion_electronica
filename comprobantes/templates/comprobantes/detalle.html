@@ -299,7 +299,7 @@
 
             <div class="liq-row">
               <span class="liq-lbl">Monto Exento / Exonerado:</span>
-              <strong class="liq-val code-font text-muted">RD$ 0.00</strong>
+              <strong class="liq-val code-font {% if not monto_exento %}text-muted{% endif %}">{{ monto_exento|moneda_rd }}</strong>
             </div>
           </div>
 

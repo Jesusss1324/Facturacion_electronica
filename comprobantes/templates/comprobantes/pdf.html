@@ -214,7 +214,7 @@
                 </td>
                 <td class="p-td-cant code-font">{{ item.cantidad|numero_decimal }}</td>
                 <td class="p-td-precio code-font">{{ item.precio|moneda_rd }}</td>
-                <td class="p-td-itbis code-font">{{ item.itbis_liq|moneda_rd }}</td>
+                <td class="p-td-itbis code-font">{% if item.exento_itbis %}Exento{% else %}{{ item.itbis_liq|moneda_rd }}{% endif %}</td>
                 <td class="p-td-total code-font"><strong>{{ item.total_neto|moneda_rd }}</strong></td>
               </tr>
             {% endfor %}
@@ -253,7 +253,7 @@
               </div>
               <div class="tot-row">
                 <span>Importe Exento:</span>
-                <strong class="code-font text-muted">RD$ 0.00</strong>
+                <strong class="code-font {% if not monto_exento %}text-muted{% endif %}">{{ monto_exento|moneda_rd }}</strong>
               </div>
               <div class="tot-total-box">
                 <div class="tot-label">

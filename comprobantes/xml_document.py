@@ -1,5 +1,6 @@
 """Contenido E31/E32 conforme al orden de los XSD; aún sin firma digital."""
 from datetime import date, datetime
+from decimal import Decimal
 from xml.etree.ElementTree import Comment, Element, SubElement, indent, tostring
 
 
@@ -47,15 +48,25 @@ def construir_documento(datos, cliente, emisor, lineas, resumen, encf=''):
         'ContactoComprador': cliente.telefono, 'CorreoComprador': cliente.email,
         'DireccionComprador': cliente.direccion,
     })
-    campos(SubElement(encabezado, 'Totales'), {
-        'MontoGravadoTotal': f"{resumen['base']:.2f}", 'MontoGravadoI1': f"{resumen['base']:.2f}",
-        'ITBIS1': '18', 'TotalITBIS': f"{resumen['itbis']:.2f}",
-        'TotalITBIS1': f"{resumen['itbis']:.2f}", 'MontoTotal': f"{resumen['total']:.2f}",
+    gravado = resumen.get('gravado', resumen['base'])
+    exento = resumen.get('exento', Decimal('0.00'))
+    totales_campos = {
+        'MontoGravadoTotal': f"{gravado:.2f}",
+        'MontoGravadoI1': f"{gravado:.2f}",
+    }
+    if exento > 0:
+        totales_campos['MontoExento'] = f"{exento:.2f}"
+    totales_campos.update({
+        'ITBIS1': '18',
+        'TotalITBIS': f"{resumen['itbis']:.2f}",
+        'TotalITBIS1': f"{resumen['itbis']:.2f}",
+        'MontoTotal': f"{resumen['total']:.2f}",
     })
+    campos(SubElement(encabezado, 'Totales'), totales_campos)
     detalles = SubElement(root, 'DetallesItems')
     for numero, linea in enumerate(lineas, 1):
         campos(SubElement(detalles, 'Item'), {
-            'NumeroLinea': numero, 'IndicadorFacturacion': 1, 'NombreItem': linea.concepto,
+            'NumeroLinea': numero, 'IndicadorFacturacion': linea.indicador_facturacion, 'NombreItem': linea.concepto,
             'IndicadorBienoServicio': 2 if linea.tipo == 'servicio' else 1,
             'DescripcionItem': linea.descripcion, 'CantidadItem': f'{linea.cantidad:.2f}',
             'PrecioUnitarioItem': f'{linea.precio:.2f}', 'DescuentoMonto': f'{linea.descuento:.2f}',

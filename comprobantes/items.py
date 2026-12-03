@@ -14,12 +14,15 @@ class LineaFacturaForm(forms.Form):
     unidad = forms.ChoiceField(label='Unidad', choices=[('Unidad', 'Unidad'), ('Servicio', 'Servicio'), ('Hora', 'Hora'), ('Licencia', 'Licencia')])
     precio = forms.DecimalField(label='Precio unitario (RD$)', min_value=Decimal('0.01'), max_value=Decimal('999999999.99'), max_digits=11, decimal_places=2)
     descuento = forms.DecimalField(label='Descuento de la línea (RD$)', min_value=0, max_value=Decimal('999999999999999.99'), max_digits=17, decimal_places=2, initial=0)
+    exento_itbis = forms.BooleanField(label='Exento de ITBIS', required=False, initial=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
             field.error_messages['required'] = 'Completa este campo.'
-            if name != 'tipo':
+            if name == 'exento_itbis':
+                field.widget.attrs.update({'class': 'form-checkbox', 'aria-describedby': f'{name}-errors'})
+            elif name != 'tipo':
                 field.widget.attrs.update({'class': 'form-control', 'aria-describedby': f'{name}-errors'})
             if isinstance(field, forms.DecimalField):
                 field.widget.attrs.update({'inputmode': 'decimal', 'step': '0.01'})
@@ -49,4 +52,7 @@ class LineaFacturaForm(forms.Form):
 
 def resumen_lineas(lineas):
     cero = Decimal('0.00')
-    return {key: sum((getattr(linea, key) for linea in lineas), cero) for key in ('bruto', 'descuento', 'base', 'itbis', 'total')}
+    resumen = {key: sum((getattr(linea, key) for linea in lineas), cero) for key in ('bruto', 'descuento', 'base', 'itbis', 'total')}
+    resumen['gravado'] = sum((linea.base_gravada for linea in lineas), cero)
+    resumen['exento'] = sum((linea.base_exenta for linea in lineas), cero)
+    return resumen

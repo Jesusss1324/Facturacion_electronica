@@ -107,3 +107,15 @@ class TotalesTests(AuthenticatedTestCase):
         response = self.client.get(self.url)
         self.assertNotContains(response, '<script>alert(1)</script>')
         self.assertContains(response, '&lt;script&gt;alert(1)&lt;/script&gt;')
+
+    def test_mixed_taxed_and_exempt_totals(self):
+        exempt = LineaFactura(uuid4(), 'bien', 'Producto exento', '', 'Unidad', Decimal('2'), Decimal('500'), Decimal('0'), exento_itbis=True)
+        taxed = LineaFactura(uuid4(), 'servicio', 'Servicio gravado', '', 'Servicio', Decimal('1'), Decimal('1000'), Decimal('0'), exento_itbis=False)
+        self.repo.update_borrador(self.id, lineas=(exempt, taxed))
+        response = self.client.get(self.url)
+        self.assertEqual(response.context['resumen']['gravado'], Decimal('1000.00'))
+        self.assertEqual(response.context['resumen']['exento'], Decimal('1000.00'))
+        self.assertEqual(response.context['resumen']['itbis'], Decimal('180.00'))
+        self.assertEqual(response.context['resumen']['total'], Decimal('2180.00'))
+        self.assertContains(response, 'Exento')
+        self.assertContains(response, 'RD$ 2,180.00')

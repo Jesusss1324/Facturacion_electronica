@@ -114,6 +114,37 @@ class DocumentoXmlTests(AuthenticatedTestCase):
         self.assertNotIn('<SignatureValue>', xml)
         self.assertIn('</ECF>', xml)
 
+    @override_settings(LOCAL_ENTITY_MANAGED=True)
+    def test_exempt_and_mixed_items_emit_indicador_4_and_monto_exento_for_xsd(self):
+        from dataclasses import replace
+        from xml.etree.ElementTree import fromstring
+        from dgii_mock.validation import analizar, comprobar_xsd, validar
+        cliente = self.repo.get_cliente(1)
+        taxed = LineaFactura(uuid4(), 'servicio', 'Servicio gravado', '', 'Servicio', Decimal('1'), Decimal('1000'), Decimal('0'))
+        exempt = LineaFactura(uuid4(), 'bien', 'Libro educativo', '', 'Unidad', Decimal('2'), Decimal('250'), Decimal('50'), exento_itbis=True)
+        factura = replace(self.factura, tipo_ecf='31', e_ncf='E310000000901', lineas=(taxed, exempt), monto_total=taxed.total + exempt.total)
+        xml = construir_xml_factura(factura, cliente)
+        root_et = fromstring(xml)
+        self.assertEqual([el.text for el in root_et.findall('.//Item/IndicadorFacturacion')], ['1', '4'])
+        self.assertEqual(root_et.findtext('Encabezado/Totales/MontoGravadoTotal'), '1000.00')
+        self.assertEqual(root_et.findtext('Encabezado/Totales/MontoExento'), '450.00')
+        self.assertEqual(root_et.findtext('Encabezado/Totales/TotalITBIS'), '180.00')
+        self.assertEqual(root_et.findtext('Encabezado/Totales/MontoTotal'), '1630.00')
+
+        root = analizar(xml.encode())
+        ok, detalle = comprobar_xsd(root, '31', contenido=True)
+        self.assertTrue(ok, detalle)
+        checks = validar(root)
+        self.assertEqual([c['codigo'] for c in checks if c['estado'] == 'error'], ['FIRMA'])
+
+        # También todo exento (ITBIS 0.00)
+        only_exempt = replace(self.factura, tipo_ecf='32', e_ncf='E320000000902', lineas=(exempt,), monto_total=exempt.total)
+        xml_exempt = construir_xml_factura(only_exempt, self.repo.get_cliente(2))
+        root_exempt = analizar(xml_exempt.encode())
+        ok_exempt, detalle_exempt = comprobar_xsd(root_exempt, '32', contenido=True)
+        self.assertTrue(ok_exempt, detalle_exempt)
+        self.assertEqual([c['codigo'] for c in validar(root_exempt) if c['estado'] == 'error'], ['FIRMA'])
+
     def test_emitted_invoice_custom_items_rendered_in_xml(self):
         self.client.post('/acceso/iniciar-sesion/', {'username': 'user', 'password': '1234'})
         cliente = self.repo.get_cliente(1)

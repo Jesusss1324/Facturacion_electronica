@@ -8,7 +8,7 @@ from django.views import View
 
 from frontend_data import get_repository
 from .revision import monto_en_letras
-from .presentation import datos_comprobante, seguimiento
+from .presentation import datos_comprobante, desglose_factura, seguimiento
 from .qr_document import datos_qr
 
 
@@ -46,66 +46,14 @@ class DetalleFacturaView(LoginRequiredMixin, View):
         errores_entidad = [c for c in comprobaciones if c.get('estado') == 'error']
 
         # Construcción de ítems y liquidación
-        total = factura.monto_total
-
-        if factura.lineas:
-            # Factura emitida a partir de borrador con líneas
-            items = []
-            subtotal_bruto = Decimal('0.00')
-            descuento_total = Decimal('0.00')
-            base_imponible = Decimal('0.00')
-            itbis_total = Decimal('0.00')
-
-            for idx, linea in enumerate(factura.lineas, start=1):
-                bruto = linea.bruto
-                base = linea.base
-                itbis_liq = linea.itbis
-                neto = base + itbis_liq
-
-                subtotal_bruto += bruto
-                descuento_total += linea.descuento
-                base_imponible += base
-                itbis_total += itbis_liq
-
-                items.append({
-                    'numero': f'{idx:02d}',
-                    'concepto': linea.concepto,
-                    'descripcion': linea.descripcion,
-                    'unidad_display': 'Glb' if linea.tipo == 'servicio' else 'Ud',
-                    'tipo_unidad': f'({linea.tipo_display})',
-                    'cantidad': linea.cantidad,
-                    'precio': linea.precio,
-                    'descuento': linea.descuento,
-                    'itbis_pct': '18%',
-                    'itbis_liq': itbis_liq,
-                    'total_neto': neto,
-                })
-            monto_total_calc = base_imponible + itbis_total
-        else:
-            # Factura del fixture con desglose proporcional
-            base = (total / Decimal('1.18')).quantize(Decimal('0.01'))
-            itbis = total - base
-            subtotal_bruto = base
-            descuento_total = Decimal('0.00')
-            base_imponible = base
-            itbis_total = itbis
-            monto_total_calc = total
-
-            items = [
-                {
-                    'numero': '01',
-                    'concepto': 'Desglose ilustrativo del importe histórico',
-                    'descripcion': 'Sin conceptos originales guardados. No acredita bienes o servicios facturados.',
-                    'unidad_display': 'Glb',
-                    'tipo_unidad': '(Servicio)',
-                    'cantidad': Decimal('1.00'),
-                    'precio': base,
-                    'descuento': Decimal('0.00'),
-                    'itbis_pct': '18%',
-                    'itbis_liq': itbis,
-                    'total_neto': total,
-                }
-            ]
+        desglose = desglose_factura(factura)
+        items = desglose['items']
+        subtotal_bruto = desglose['subtotal_bruto']
+        descuento_total = desglose['descuento_total']
+        base_imponible = desglose['base_imponible']
+        monto_exento = desglose['monto_exento']
+        itbis_total = desglose['itbis_total']
+        monto_total_calc = desglose['monto_total']
 
         # Monto formal en letras
         texto_letras = monto_en_letras(monto_total_calc).upper()
@@ -131,7 +79,7 @@ class DetalleFacturaView(LoginRequiredMixin, View):
             'descuento_total': descuento_total,
             'base_imponible': base_imponible,
             'itbis_total': itbis_total,
-            'monto_exento': Decimal('0.00'),
+            'monto_exento': monto_exento,
             'monto_total': monto_total_calc,
             'cantidad_en_letras': cantidad_en_letras,
             'errores_entidad': errores_entidad,

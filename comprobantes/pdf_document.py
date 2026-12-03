@@ -43,11 +43,14 @@ def construir_pdf(context):
     rows = [[texto(v) for v in ('#', 'Concepto / descripción', 'Cant.', 'Precio DOP', 'Descuento DOP', 'ITBIS DOP', 'Total DOP')]]
     for i, item in enumerate(context['items'], 1):
         descripcion = '<b>' + escape(str(item['concepto'])) + '</b>'
+        if item.get('exento_itbis'):
+            descripcion += ' <i>(Exento de ITBIS)</i>'
         if item.get('descripcion'):
             descripcion += '<br/>' + escape(str(item['descripcion']))
+        itbis_texto = 'Exento' if item.get('exento_itbis') else f"{item['itbis_liq']:.2f}"
         rows.append([texto(i), Paragraph(descripcion, styles['SmallECF']), texto(item['cantidad']),
                      texto(f"{item['precio']:.2f}"), texto(f"{item['descuento']:.2f}"),
-                     texto(f"{item['itbis_liq']:.2f}"),
+                     texto(itbis_texto),
                      texto(f"{item['total_neto']:.2f}")])
     table = LongTable(rows, colWidths=[8*mm, 52*mm, 14*mm, 24*mm, 22*mm, 24*mm, 30*mm], repeatRows=1)
     table.setStyle(TableStyle([
@@ -60,7 +63,8 @@ def construir_pdf(context):
     story += [table, Spacer(1, 5*mm)]
     totals = [[texto(label, 'LabelECF'), texto(f'{context[key]:.2f}', 'TotalECF' if key == 'monto_total' else 'SmallECF')]
               for label, key in [('Subtotal DOP', 'subtotal_bruto'), ('Descuento DOP', 'descuento_total'),
-                                  ('Base gravada DOP', 'base_imponible'), ('ITBIS DOP', 'itbis_total'), ('Total DOP', 'monto_total')]]
+                                  ('Base gravada DOP', 'base_imponible'), ('Monto exento DOP', 'monto_exento'),
+                                  ('ITBIS DOP', 'itbis_total'), ('Total DOP', 'monto_total')]]
     totals = Table(totals, colWidths=[43*mm, 35*mm])
     totals.setStyle(TableStyle([('ALIGN', (1, 0), (1, -1), 'RIGHT'),
                                ('LINEABOVE', (0, -1), (-1, -1), .6, navy), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))

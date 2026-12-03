@@ -82,6 +82,24 @@ class EntidadTests(TestCase):
         checks = validar(root)
         self.assertEqual(next(c for c in checks if c['codigo'] == 'PERFIL_18')['estado'], 'error')
 
+    def test_exempt_and_mixed_items_pass_xsd_and_entity_validation(self):
+        repo = SQLiteRepository()
+        cliente = repo.get_cliente(1)
+        taxed = LineaFactura(uuid4(), 'servicio', 'Consultoría', '', 'Servicio',
+                             Decimal('1.00'), Decimal('1000.00'), Decimal('0.00'))
+        exempt = LineaFactura(uuid4(), 'bien', 'Producto exento', '', 'Unidad',
+                              Decimal('2.00'), Decimal('250.00'), Decimal('50.00'), exento_itbis=True)
+        factura = replace(repo.get_factura(1), tipo_ecf='31', e_ncf='E310000000905',
+            cliente_id=cliente.id, lineas=(taxed, exempt), fecha_emision=timezone.now(),
+            monto_total=taxed.total + exempt.total, vencimiento_secuencia='31/12/2028')
+        raw = construir_documento(factura, cliente, get_emisor_info(), factura.lineas,
+                                  resumen_lineas(factura.lineas), factura.e_ncf).encode()
+        root = analizar(raw)
+        ok, detalle = comprobar_xsd(root, '31', contenido=True)
+        self.assertTrue(ok, detalle)
+        checks = validar(root)
+        self.assertEqual([c['codigo'] for c in checks if c['estado'] == 'error'], ['FIRMA'])
+
     def test_real_xsd_rejects_wrong_structure_and_business_rules_reject_wrong_amount(self):
         root = analizar(self.xml())
         root.find('Encabezado/Version').text = '9.0'

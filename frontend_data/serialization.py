@@ -23,6 +23,7 @@ def entidad(model, cls):
     if 'lineas' in data:
         data['lineas'] = tuple(LineaFactura(**{
             **linea, 'id': UUID(linea['id']),
+            'exento_itbis': bool(linea.get('exento_itbis', False)),
             **{key: Decimal(linea[key]) for key in ('cantidad', 'precio', 'descuento')},
         }) for linea in data['lineas'])
     if data.get('totales_guardados') is not None:

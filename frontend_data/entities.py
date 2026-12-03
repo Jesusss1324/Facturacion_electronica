@@ -149,6 +149,7 @@ class LineaFactura:
     cantidad: Decimal
     precio: Decimal
     descuento: Decimal
+    exento_itbis: bool = False
 
     @property
     def bruto(self):
@@ -159,12 +160,30 @@ class LineaFactura:
         return self.bruto - self.descuento
 
     @property
+    def base_gravada(self):
+        return Decimal('0.00') if self.exento_itbis else self.base
+
+    @property
+    def base_exenta(self):
+        return self.base if self.exento_itbis else Decimal('0.00')
+
+    @property
     def itbis(self):
+        if self.exento_itbis:
+            return Decimal('0.00')
         return importe(self.base * Decimal('0.18'))
 
     @property
     def total(self):
         return self.base + self.itbis
+
+    @property
+    def indicador_facturacion(self):
+        return '4' if self.exento_itbis else '1'
+
+    @property
+    def itbis_porcentaje_display(self):
+        return 'Exento' if self.exento_itbis else '18%'
 
     @property
     def tipo_display(self):

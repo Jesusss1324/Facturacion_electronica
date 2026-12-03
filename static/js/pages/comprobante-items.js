@@ -57,14 +57,16 @@
       if (error.name !== 'AbortError') status.textContent = 'No se pudo actualizar';
     }
   };
-  root.addEventListener('input', event => {
+  const schedulePreview = event => {
     const form = event.target.closest('[data-item-form]');
     if (!form) return;
     dirty = true;
     cancelPreview();
     root.querySelector('[data-preview-status]').textContent = 'Cambios sin guardar';
     timer = setTimeout(() => preview(form), 350);
-  });
+  };
+  root.addEventListener('input', schedulePreview);
+  root.addEventListener('change', schedulePreview);
   root.addEventListener('click', event => {
     const link = event.target.closest('[data-workspace-link]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;

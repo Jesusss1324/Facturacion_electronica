@@ -182,7 +182,7 @@
                   <span class="text-muted">0.00</span>
                 {% endif %}
               </td>
-              <td class="text-right code-font">{{ linea.itbis|numero_decimal }}</td>
+              <td class="text-right code-font">{% if linea.exento_itbis %}<span class="text-muted">Exento</span>{% else %}{{ linea.itbis|numero_decimal }}{% endif %}</td>
               <td class="text-right code-font"><strong>{{ linea.total|numero_decimal }}</strong></td>
             </tr>
             {% endfor %}
@@ -241,8 +241,8 @@
             </span>
           </div>
           <div class="total-row">
-            <span class="total-label">Subtotal Neto Imponible:</span>
-            <span class="total-value code-font"><strong>{{ resumen.base|moneda_rd }}</strong></span>
+            <span class="total-label">Subtotal Neto Gravado (18%):</span>
+            <span class="total-value code-font"><strong>{{ resumen.gravado|default:resumen.base|moneda_rd }}</strong></span>
           </div>
           <div class="total-row">
             <span class="total-label">ITBIS Facturado (18% Tasa General):</span>
@@ -250,7 +250,7 @@
           </div>
           <div class="total-row">
             <span class="total-label">Monto Exento de Impuestos:</span>
-            <span class="total-value code-font text-muted">RD$ 0.00</span>
+            <span class="total-value code-font {% if not resumen.exento %}text-muted{% endif %}">{{ resumen.exento|default:0|moneda_rd }}</span>
           </div>
         </div>
 

@@ -25,6 +25,9 @@
   .item-fields label { font-size: var(--font-size-xs); }
   .item-field-wide { grid-column: 1 / -1; }
   .item-fields textarea { min-height: 4.5rem; }
+  .item-field-checkbox { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-background); }
+  .item-checkbox-label { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; font-weight: 600; font-size: var(--font-size-xs); }
+  .item-checkbox-label .form-checkbox { width: 1.125rem; height: 1.125rem; accent-color: var(--color-primary); flex-shrink: 0; cursor: pointer; }
   .item-fields .form-field > div:empty { display: none; }
   .item-tax-note { margin-top: var(--space-4); }
   .item-editor-actions { display: flex; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-4); }

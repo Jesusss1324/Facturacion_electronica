@@ -102,3 +102,37 @@ class BienesServiciosTests(AuthenticatedTestCase):
         response = self.client.post(self.url, {**self.data, 'revision': 100})
         self.assertContains(response, 'hasta 100 conceptos')
         self.assertEqual(len(self.repo.get_borrador(self.draft.id).lineas), 100)
+
+    def test_exempt_item_checkbox_applies_zero_itbis_and_updates_preview(self):
+        editor = self.client.get(self.url + '?nuevo=1')
+        self.assertContains(editor, 'name="exento_itbis"')
+        self.assertContains(editor, 'Exento de ITBIS')
+
+        preview = self.client.post(self.url, {
+            **self.data, 'accion': 'previsualizar', 'cantidad': '2', 'precio': '1000', 'descuento': '100', 'exento_itbis': 'on',
+        })
+        self.assertEqual(preview.status_code, 200)
+        self.assertIn('Exento de ITBIS', preview.json()['html'])
+        self.assertIn('RD$ 1,900.00', preview.json()['html'])
+
+        response = self.client.post(self.url, {
+            **self.data, 'cantidad': '2', 'precio': '1000', 'descuento': '100', 'exento_itbis': 'on',
+        })
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        exempt_line = self.repo.get_borrador(self.draft.id).lineas[0]
+        self.assertTrue(exempt_line.exento_itbis)
+        self.assertEqual(exempt_line.base, Decimal('1900.00'))
+        self.assertEqual(exempt_line.itbis, Decimal('0.00'))
+        self.assertEqual(exempt_line.total, Decimal('1900.00'))
+
+        self.client.post(self.url, {
+            **self.data, 'revision': '1', 'concepto': 'Servicio gravado', 'cantidad': '1', 'precio': '1000', 'descuento': '0',
+        })
+        resumen = resumen_lineas(self.repo.get_borrador(self.draft.id).lineas)
+        self.assertEqual(resumen['gravado'], Decimal('1000.00'))
+        self.assertEqual(resumen['exento'], Decimal('1900.00'))
+        self.assertEqual(resumen['itbis'], Decimal('180.00'))
+        self.assertEqual(resumen['total'], Decimal('3080.00'))
+
+        edit_page = self.client.get(self.url + f'?editar={exempt_line.id}')
+        self.assertTrue(edit_page.context['form'].initial['exento_itbis'])

@@ -25,7 +25,7 @@ def obtener_items_resumen(factura):
                 'concepto': linea.concepto,
                 'cantidad': linea.cantidad,
                 'monto': linea.total,
-                'itbis_nota': 'ITBIS 18% · Gravado',
+                'itbis_nota': 'Exento de ITBIS' if linea.exento_itbis else 'ITBIS 18% · Gravado',
             })
         subtotal = sum(l.base for l in factura.lineas)
         return items, subtotal

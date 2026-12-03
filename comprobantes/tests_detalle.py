@@ -243,3 +243,37 @@ class DetallePersistenteTests(CertificadosPruebaMixin, AuthenticatedTestCase):
         self.assertContains(response, 'Conflicto de documento')
         self.assertContains(response, self.op.ultimo_error)
         self.assertNotContains(response, 'RECHAZO DE LA ENTIDAD LOCAL')
+
+    def test_exempt_line_persists_through_sqlite_detail_pdf_and_xml(self):
+        from frontend_data.emission import procesar_pendientes
+        borrador = self.repo.create_borrador('31', 1)
+        self.repo.update_borrador(borrador.id, fecha_emision=date.today())
+        self.repo.guardar_linea(borrador.id, LineaFactura(
+            uuid4(), 'bien', 'Medicamento exento', '', 'Unidad',
+            Decimal('2'), Decimal('500'), Decimal('0'), exento_itbis=True), 0)
+        self.repo.guardar_linea(borrador.id, LineaFactura(
+            uuid4(), 'servicio', 'Consulta gravada', '', 'Servicio',
+            Decimal('1'), Decimal('1000'), Decimal('0'), exento_itbis=False), 1)
+        huella = huella_borrador(self.repo.get_borrador(borrador.id))
+        self.repo.guardar_totales(borrador.id, huella, recalcular=True)
+        factura = self.repo.emitir_factura(borrador.id, huella)
+        self.assertEqual(procesar_pendientes(), 1)
+
+        detalle_res = self.client.get(reverse('comprobantes:detalle', kwargs={'pk': factura.id}))
+        self.assertEqual(detalle_res.context['base_imponible'], Decimal('1000.00'))
+        self.assertEqual(detalle_res.context['monto_exento'], Decimal('1000.00'))
+        self.assertEqual(detalle_res.context['itbis_total'], Decimal('180.00'))
+        self.assertEqual(detalle_res.context['monto_total'], Decimal('2180.00'))
+        self.assertContains(detalle_res, 'Exento')
+
+        pdf_res = self.client.get(reverse('comprobantes:pdf', kwargs={'pk': factura.id}))
+        self.assertEqual(pdf_res.context['monto_exento'], Decimal('1000.00'))
+        self.assertContains(pdf_res, 'Exento')
+
+        pdf_bin = self.client.get(reverse('comprobantes:descargar_pdf', kwargs={'pk': factura.id}))
+        self.assertEqual(pdf_bin.status_code, 200)
+        self.assertTrue(pdf_bin.content.startswith(b'%PDF-'))
+
+        xml_res = self.client.get(reverse('comprobantes:descargar_xml', kwargs={'pk': factura.id}))
+        self.assertIn(b'<MontoExento>1000.00</MontoExento>', xml_res.content)
+        self.assertIn(b'<IndicadorFacturacion>4</IndicadorFacturacion>', xml_res.content)
